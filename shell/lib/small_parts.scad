@@ -1,59 +1,27 @@
 // The volume knob, the switch slider (printed inside the bottom), the handle and the screw plugs.
 // Box coordinates (in place, assembled).
 
-// --- The small volume knob ----------------------------------------------------------
-// A rugby ball lying down, cut a little below its middle: almost all of it shows. Orange, black seams and
-// laces (two filaments, inlaid: nothing to glue, nothing a child can pull off). It hides the nut recess.
-// Glued on the shaft, just above the end of the thread: its underside is solid (only one recess
-// for the nut, the one in the shell), so it floats 1 to 2 mm above the face.
-knob_length = 30;
-knob_width = 21;
-knob_pointiness = 0.62;                    // 0.5 = round ends like an egg; higher = more pointed
-knob_below_center = 4;                         // what is kept below the middle of the ball
+// --- The volume knob: what every model shares --------------------------------------------
+// Each model draws its own shape (see shell/models/) and knob_cut() gives it the same underside: glued
+// on the shaft, just above the end of the thread, solid (the only recess for the nut is the one in the
+// shell), so it floats 1 to 2 mm above the face. Two colors, inlaid: nothing to glue, nothing a child
+// can pull off.
 knob_gap = max(0.5, pot_boss_bottom + pot_thread_length + 0.3 - box_height);   // between the knob and the face
-knob_center_z = box_height + knob_gap + knob_below_center;
-knob_top = knob_center_z + knob_width / 2;
+knob_bottom = box_height + knob_gap;
 knob_bore_top = pot_boss_bottom + pot_thread_length + shaft_kept + 0.5;   // end of the shaft bore
-seam_width = 1.3;                         // width of the seams
-seam_depth = 0.8;                         // their depth into the ball
-seam_angle = 52;                      // on each side of the top
-lace_relief = 0.5;                      // the laces stick out a little, like real ones
 
-// the whole ball, d bigger than life
-module knob_shape(d = 0, n = 60) {
-    a = knob_length / 2 + d; r = knob_width / 2 + d;
-    translate([pot_center[0], pot_center[1], knob_center_z]) rotate([0, 90, 0]) rotate_extrude($fn = 160)
-        polygon([for (i = [0 : n]) let (t = 90 - 180 * i / n) [i == 0 || i == n ? 0 : r * pow(1 - pow(sin(t), 2), knob_pointiness), a * sin(t)]]);
-}
+// Puts a knob drawn around the origin, underside at Z = 0, in its place on the box.
+module on_shaft() translate([pot_center[0], pot_center[1], knob_bottom]) children();
+
 module knob_cut() difference() {
     children();
-    translate([pot_center[0] - 50, pot_center[1] - 50, box_height + knob_gap - 100]) cube([100, 100, 100]);
+    translate([pot_center[0] - 50, pot_center[1] - 50, knob_bottom - 100]) cube([100, 100, 100]);
     // shaft bore, round or D shaped
-    z0 = box_height + knob_gap;
-    translate([pot_center[0], pot_center[1], z0 - 1]) linear_extrude(knob_bore_top - z0 + 1) intersection() {
+    translate([pot_center[0], pot_center[1], knob_bottom - 1]) linear_extrude(knob_bore_top - knob_bottom + 1) intersection() {
         circle(d = pot_shaft_d + shaft_clearance, $fn = 48);
         if (shaft_shape == "D") translate([-(pot_shaft_d + 1) / 2, -(pot_shaft_d + 1) / 2]) square([pot_shaft_flat + shaft_clearance + (pot_shaft_d + 1 - pot_shaft_d) / 2, pot_shaft_d + 1]);
     }
 }
-// Seams and laces: tools that extend past the ball. Black is what they take out of it, orange is what
-// they leave: the two colors fit together exactly.
-module knob_seam_tool() difference() {   // from one tip to the other
-    translate([pot_center[0], pot_center[1], knob_center_z]) for (s = [-1, 1]) rotate([s * seam_angle, 0, 0])
-        translate([-50, -seam_width / 2, 0.45]) cube([100, seam_width, 50]);
-    knob_shape(-seam_depth);
-}
-module knob_lace_tool() difference() {      // the middle slit, and the laces across
-    translate([pot_center[0], pot_center[1], knob_center_z]) {
-        translate([-7.3, -0.6, 0]) cube([14.6, 1.2, 50]);
-        for (i = [-2 : 2]) translate([i * 2.9 - 0.65, -2.7, 0]) cube([1.3, 5.4, 50]);
-    }
-    knob_shape(-seam_depth);
-}
-module knob_accent() knob_cut() {
-    intersection() { knob_shape(); knob_seam_tool(); }
-    intersection() { knob_shape(lace_relief); knob_lace_tool(); }
-}
-module knob_main() difference() { knob_cut() knob_shape(); knob_seam_tool(); knob_lace_tool(); }
 module knob() { knob_main(); knob_accent(); }
 
 // --- The switch slider, printed inside the bottom -------------------------------------
@@ -113,34 +81,34 @@ module slider_at(dx = 0, dz = 0) {
 // knob and the slider move together.
 module slider(position = 1, lift = -1) slider_at(position * switch_travel / 2, lift * (vertical_clearance - contact));
 
-// --- The handle: rugby goal posts made of round tubes -----------------------------------
-// Prints flat, without support (see tube_profile in body.scad). Straight tubes that cross,
-// without braces; just a 0.8 mm collar against the box, which stops the legs.
+// --- The handle: what every model shares -------------------------------------------------
+// Prints flat, without support (see tube_profile in body.scad). Its two legs are the same on every model,
+// so every handle fits every body; a 0.8 mm collar against the box stops them. The visible part is the
+// children, drawn in the handle plane (Z = 0 on its axis).
 handle_flare = [6.8, 1.5, 5];             // half width of the collar, straight length, length of the transition
+handle_bar_y = box_depth / 2 + handle_bar_gap + handle_tube / 2;   // axis of the bar
 
 module handle_dome() rotate_extrude($fn = 96) polygon([for (p = tube_profile(handle_tube / 2, handle_tube / 2)) if (p[0] >= -0.001) [max(p[0], 0), p[1]], [0, -handle_tube / 2]]);
 
 // tube with domed ends between two points of the handle plane
 module handle_segment(p, q) hull() { translate(p) handle_dome(); translate(q) handle_dome(); }
 
-module handle() {
+// slice of a tube going away from the box: section a × r, from y to y + l
+module handle_slice(a, y, l) translate([0, y + l, 0]) rotate([90, 0, 0]) linear_extrude(l) polygon(tube_profile(a, handle_tube / 2));
+
+module handle_with_feet() {
     y0 = box_depth / 2;
     r = handle_tube / 2;
     xm = handle_spacing / 2;
-    yb = y0 + handle_bar_gap + r;       // axis of the bar
     e = handle_flare;
-    module layer(a, y, l) translate([0, y + l, 0]) rotate([90, 0, 0]) linear_extrude(l) polygon(tube_profile(a, r));
     translate([0, 0, handle_z]) difference() {
         union() {
-            handle_segment([-xm, yb], [xm, yb]);                                            // bar
-            for (sx = [-1, 1]) {
-                handle_segment([sx * xm, y0 + r], [sx * xm, y0 + handle_reach - r]);      // post
-                translate([sx * xm, 0, 0]) {
-                    hull() { layer(e[0], y0 + contact, e[1]); layer(r, y0 + e[1] + e[2], 0.5); }   // collar
-                    hull() {                                                               // leg, inside the box
-                        translate([0, handle_block_y + 0.3, 0]) translate([0, 0.5, 0]) rotate([90, 0, 0]) linear_extrude(0.5) offset(delta = -1) polygon(tube_profile(r, r));
-                        layer(r, handle_block_y + 1.5, y0 + r - handle_block_y);   // right into the post: no groove between the two
-                    }
+            children();
+            for (sx = [-1, 1]) translate([sx * xm, 0, 0]) {
+                hull() { handle_slice(e[0], y0 + contact, e[1]); handle_slice(r, y0 + e[1] + e[2], 0.5); }   // collar
+                hull() {                                                               // leg, inside the box
+                    translate([0, handle_block_y + 0.3, 0]) translate([0, 0.5, 0]) rotate([90, 0, 0]) linear_extrude(0.5) offset(delta = -1) polygon(tube_profile(r, r));
+                    handle_slice(r, handle_block_y + 1.5, y0 + r - handle_block_y);   // right into the visible part: no groove between the two
                 }
             }
         }

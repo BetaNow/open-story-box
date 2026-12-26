@@ -1,4 +1,6 @@
-ref/
 __pycache__/
+# Your own box: the name of a child must never enter the history of the project
 child_name.txt
-stl/personal/
+my-box/
+# 3D models that belong to M5Stack
+ref/

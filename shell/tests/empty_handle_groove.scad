@@ -1,6 +1,7 @@
-// The posts are solid and straight from the end of the leg to the dome: no groove or neck (an
+// Rugby: the posts are solid and straight from the end of the leg to the dome: no groove or neck (an
 // 11 mm core fits inside them entirely, except at the screws). Same for the bar.
 include <../lib/all.scad>
+model = "rugby";
 
 difference() {
     translate([0, 0, handle_z]) {

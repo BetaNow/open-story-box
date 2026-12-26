@@ -8,14 +8,14 @@ include <lib/all.scad>
 
 part = "preview";
 
+// render(): without it, the quick preview of OpenSCAD mixes up the two colors of a part.
 module preview() {
-    color("forestgreen") body();
-    color("white") body_inlay();
-    if (grass_stripes) color("limegreen") body_grass();
-    color("darkorange") knob_main();
-    color("black") knob_accent();
-    color("white") handle();
-    color("forestgreen") slider(1);
+    color(model_colors[0]) render() { body(); slider(1); }
+    if (has_inlay()) color(model_colors[1]) render() body_inlay();
+    if (has_grass) color("limegreen") render() body_grass();
+    color(model_colors[2]) render() knob_main();
+    color(model_colors[3]) render() knob_accent();
+    color(model_colors[4]) render() handle();
     preview_ghosts();
 }
 
@@ -23,7 +23,7 @@ module preview() {
 // It is a rotation (never a mirror), so the name is not reversed.
 module flipped() translate([0, 0, box_height]) rotate([180, 0, 0]) children();
 
-module knob_on_bed() translate([-pot_center[0], -pot_center[1], -(box_height + knob_gap)]) children();
+module knob_on_bed() translate([-pot_center[0], -pot_center[1], -knob_bottom]) children();
 
 module render_part(p) {
     if (p == "preview") preview();
@@ -32,7 +32,7 @@ module render_part(p) {
     else if (p == "body_inlay") flipped() body_inlay();
     else if (p == "body_grass") flipped() body_grass();
     else if (p == "bottom") bottom_with_slider();   // the slider is printed inside it
-    else if (p == "knob_main") knob_on_bed() knob_main();   // both together, like the body
+    else if (p == "knob_main") knob_on_bed() knob_main();   // both together, like the face
     else if (p == "knob_accent") knob_on_bed() knob_accent();
     else if (p == "handle")   // lying flat
         translate([0, -box_depth / 2, -(handle_z - handle_tube / 2)]) handle();

@@ -92,7 +92,6 @@ assert(recess_floor - pot_boss_bottom >= 2, "face too thin under the nut");
 assert(nut_recess_depth >= pot_nut_thickness, "the nut sticks out of its recess");
 // the nut goes in and turns; the knob covers the whole recess (1 mm on each side)
 assert(nut_recess_d >= pot_nut_flats / cos(30) + 1, "recess too narrow: the nut cannot turn in it");
-assert(nut_recess_d <= knob_width - 2, "nut recess wider than the knob: it shows around it");
 // the recess stays inside the boss, without piercing the face around it; the boss does not touch the wall
 assert(pot_boss_side >= nut_recess_d + 3, "the nut recess spills over the boss");
 assert(pot_center[0] - pot_boss_side / 2 >= inner_min[0] + 0.3, "volume boss against the wall");

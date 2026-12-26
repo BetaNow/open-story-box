@@ -4,9 +4,12 @@
 // All lengths are in millimeters.
 // ============================================================================
 
-// --- The name, written in white in the middle of the pitch, between the screen and the buttons ------
-// (or in the file shell/child_name.txt, which git never records)
-child_name = "NAME";            // write the name between the quotes
+// --- The model -------------------------------------------------------------------
+model = "classic";              // "classic", "rugby", "football" or "space"
+
+// --- The name, written between the screen and the buttons ----------------------------
+// (or put it in the file shell/child_name.txt, which git never records)
+child_name = "";                // write the name between the quotes; empty: no name
 name_size = 14;                 // letter height
 font = "Nunito:style=ExtraBold";
 // Nunito ships with the project, so there is nothing to install.
@@ -30,10 +33,10 @@ corner_smoothing = 3;           // 2 = ordinary rounding, 3 = continuous curvatu
 edge_radius_top = 3;            // edge between the top and the sides
 edge_radius_bottom = 2;         // edge between the underside and the sides
 
-// --- The white decoration --------------------------------------------------------
-inlay_depth = 0.6;              // depth of the white in the green (3 layers of 0.2)
-line_width = 1.2;               // width of the pitch lines
-grass_stripes = false;          // true only with a second green PLA in the AMS
+// --- The decoration --------------------------------------------------------------
+inlay_depth = 0.6;              // depth of the second color in the face (3 layers of 0.2)
+line_width = 1.2;               // width of the lines
+grass_stripes = false;          // Rugby only: stripes in a second green (one more color to print)
 
 // --- Print clearances: adjust after the test pieces -------------------------------
 button_clearance = 0.3;         // button holes = 23.5 + this. Button too tight: increase
@@ -54,5 +57,6 @@ slider_offset_x = 0;            // moves the fork right (+) or left (-), in mm
 foot_recess_depth = 1.5;        // foot recesses: thickness of the feet (2 mm) minus 0.5 mm
 
 // --- Display -------------------------------------------------------------------
-show_ghosts = true;             // shows the Cardputer and the parts as transparent ghosts
+show_ghosts = true;             // shows the parts you buy as transparent ghosts
+board_stl = "";                 // optional: your copy of M5Stack's 3D model of the board, for the preview
 $fn = 64;                       // circle resolution

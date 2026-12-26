@@ -184,7 +184,7 @@ board_insertion = [[0, 0, 0], [0.2, -0.1, 3], [0.2, -0.2, 7], [-0.5, -0.2, 8], [
                  [-18.25, 4.2, 16], [-20.25, 6.2, 20], [-20.25, 19.6, 20]];
 connector_relief = 1;                       // the bottom is hollowed by this much under the EXT connectors: their nose dips into it when the board tilts
 
-// --- The pitch, to scale along its length: 1 mm = 1 m -----------------------------------------
+// --- The drawing area; for Rugby, the pitch to scale along its length: 1 mm = 1 m -----------------
 // Origin at the center of the face; the handle (the posts) is behind the top try line.
 pitch_try_line = 50;                      // try lines 50 m from the middle
 pitch_dead_ball = 59;                // dead ball lines (9 m in-goal)

@@ -87,16 +87,16 @@ module ghost_connectors() {
     translate([x0, jack_center[0], jack_center[1]]) rotate([0, 90, 0]) cylinder(d = 8, h = 25);
 }
 
-// The real Cardputer (official STL), only for viewing.
-module ghost_cardputer_stl() {
-    if (show_ghosts)
-        translate(cardputer_center) rotate([0, 0, -90]) import("../ref/cardputer_seul.stl");
+// The board: M5Stack's own 3D model if you downloaded it (board_stl in settings.scad), simple blocks otherwise.
+module ghost_board() {
+    if (board_stl == "") ghost_cardputer();
+    else translate(cardputer_center) rotate([0, 0, -90]) import(board_stl);
 }
 
 // Overview of the components.
 module preview_ghosts() {
     if (show_ghosts) {
-        color("silver", 0.6) ghost_cardputer_stl();
+        color("silver", 0.6) ghost_board();
         color("royalblue", 0.6) ghost_screen();
         color("gold", 0.6) ghost_buttons();
         color("orange", 0.6) { block(ext_block); block(grove_block); }
@@ -104,10 +104,10 @@ module preview_ghosts() {
     }
 }
 
-// Port check: the Cardputer from the STL, the right wall and red
+// Port check: the board, the right wall and red
 // markers at the center of the planned openings.
 module ports_check() {
-    color("silver") ghost_cardputer_stl();
+    color("silver") ghost_board();
     color("green", 0.12) translate([inner_max[0], -box_depth / 2, 0]) cube([wall_thickness, box_depth, box_height]);
     color("red") for (c = [usbc_center, jack_center, [(grille_min[0] + grille_max[0]) / 2, (grille_min[1] + grille_max[1]) / 2]])
         translate([box_width / 2 + 0.5, c[0], c[1]]) sphere(d = 2.5);

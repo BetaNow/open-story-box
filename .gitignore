@@ -7,7 +7,7 @@ __pycache__/
 
 # Never published: your child's name and the parts that carry it
 shell/child_name.txt
-shell/stl/personal/
+shell/my-box/
 
 # M5Stack's own 3D models (download them from M5Stack)
 shell/ref/
