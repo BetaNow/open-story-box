@@ -17,4 +17,4 @@ constexpr int PIN_BTN_RIGHT = 13;  // ▶ EXT 12, other leg to GND
 // and swap these two lines if needed.
 constexpr int PIN_BTN_MIDDLE = 1;  // ● other leg to GND; wakes the box
 constexpr int PIN_POT = 2;         // knob (ADC1)
-constexpr bool POT_REVERSED = true;  // mounted the other way round in the shell
+constexpr bool POT_REVERSED = true;  // 5 V is on lug 1 of the knob: clockwise, the voltage goes down
