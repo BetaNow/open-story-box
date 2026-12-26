@@ -17,7 +17,7 @@ At startup, the 2″ screen turns red, green, blue, then white. Then a list appe
 | Line | What to do | If it is not green |
 |---|---|---|
 | **Screen** | Look at the 2″ screen: can you read the list? | Black: check `BLK` (EXT 3), then `VCC` and `GND`. Lit but empty: check `SCLK`, `MOSI`, `CS`, `DC` and `RES`. |
-| **SD card** | Nothing. | Push the card in again. Check that it is 32 GB or less and in FAT32. Unplug the screen from EXT and restart: if the card is found, a screen wire is in the wrong hole. |
+| **SD card** | Nothing. | Push the card in again and wait a few seconds: the test tries again by itself. Check that it is 32 GB or less and in FAT32. Unplug the screen from EXT and restart: if the card is found, a screen wire is in the wrong hole. |
 | **Left**, **Right** | Press each button. | The wrong line turns green: swap the wires of holes 12 and 14. “Always pressed”: the two lugs of this button touch each other. Nothing: check its ground. |
 | **Grove** | Turn the knob to the middle and wait a second. | “Swap the two Grove signal wires”: do it, at the button or at the knob. Stays gray: check the red, black and middle wires of the knob. |
 | **Middle** | Press the middle button. This line starts after the Grove line. | Check its two wires. |
@@ -28,7 +28,7 @@ Turn the knob clockwise: the number must go up. If it goes down, you can leave t
 
 ## Both screens are black?
 
-Read the results on the computer. With the Cardputer plugged in, open the [installation page](https://betanow.github.io/open-story-box/), click **Install the wiring test** and choose the Cardputer, then open **Logs & Console**. Each part has a line that starts with `[TEST]`.
+Read the results on the computer. With the Cardputer plugged in, open the [installation page](https://betanow.github.io/open-story-box/), click **Install the wiring test** and choose the Cardputer, then open **Logs & Console** and click **Reset Device**. Each part has a line that starts with `[TEST]`.
 
 ## All green
 

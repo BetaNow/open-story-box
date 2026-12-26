@@ -4,7 +4,7 @@
 
 Turn the box over and push the button near the handle to **ON**. The screen says **No stories yet**.
 
-Leave this switch on ON. The box goes to sleep by itself, and it **only charges when the switch is on ON**.
+Leave this switch on ON. The box goes to sleep by itself, and [M5Stack says](https://docs.m5stack.com/en/core/Cardputer-Adv) that the switch must be **on ON to charge**.
 
 ## Connect the box to your WiFi
 

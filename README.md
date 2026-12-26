@@ -22,7 +22,8 @@ One box exists. It was given to a child, and it works. This repository is a clea
 | Classic, Football and Space shells | Drawn and checked by automatic tests, **never printed** |
 | Software in French | Runs on the first box |
 | Software in English (this one), with its four models | Automatic tests only, **never run on a real box** |
-| Android phones, a whole evening on battery | **Not checked** |
+| Android phones, a whole evening on battery, two days asleep, how long a charge takes | **Not checked** |
+| Charging only with the switch on ON | Written by M5Stack, not measured |
 
 Would you like to build the first one from here? Please do, and [tell us how it went](https://github.com/BetaNow/open-story-box/issues/new/choose). The word “beta” goes away when someone has.
 

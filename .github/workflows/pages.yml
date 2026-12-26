@@ -1,0 +1,41 @@
+# Puts the installation page of a published release online. Started by hand, from the main branch:
+# GitHub does not accept a page from a tag, and the page must not go online before its release.
+name: Installation page
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release, for example v1.0.0-beta.1
+        required: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Get the page of this release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = false
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern installation-page.zip
+          unzip -q installation-page.zip -d page
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: page
+      - id: deployment
+        uses: actions/deploy-pages@v5

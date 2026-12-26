@@ -10,7 +10,7 @@ Copyright © 2026 BetaNow and contributors.
 
 The program that runs on the box includes ESP8266Audio, which is under the GPL. This is why the whole program is.
 
-**Exception:** `firmware/lib/WebServer/` is a modified copy of the web server of the ESP32 Arduino core. It stays under the [GNU LGPL, version 2.1](LGPL-2.1.txt) or later. The files we changed say so at the top.
+**Exception:** `firmware/lib/WebServer/` is a modified copy of the web server of the ESP32 Arduino core. It stays under the [GNU LGPL, version 2.1](LGPL-2.1.txt) or later. The two files we changed, `Parsing.cpp` and `WebServer.h`, say so at the top.
 
 ## The shell, the guides and the pictures: CC BY-NC-SA 4.0
 

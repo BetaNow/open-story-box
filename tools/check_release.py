@@ -5,9 +5,10 @@
 
 Looks for private words (one per line in FILE, which must stay outside the repository), home
 network addresses, home folders, leftover French from the first prototype, photo metadata, and
-files that must never be shared. In a git repository, only files git would publish are read.
+files that must never be shared. In a git repository, only the files git would publish are read, unless
+the folder itself is ignored by git (dist/, for example): then all of it is.
 
-Prints one line per problem and exits with 1 if there is any. A line that needs French on purpose
+Prints one line per problem and exits with 1 if there is any, with 2 if there was nothing to check. A line that needs French on purpose
 (a test with accents, for example) carries the marker "check-release: allow".
 """
 import argparse
@@ -24,6 +25,8 @@ ALLOW = "check-release: allow"
 LAN = re.compile(r"\b(?:192\.168|10\.\d{1,3})\.\d{1,3}\.\d{1,3}\b")
 # "runner" builds the releases; "brnomac003" built the compiler and is in every ESP32 program.
 HOME = re.compile(r"(?:/Users/|/home/|[A-Z]:\\Users\\)(?!(?:runner|brnomac003)\b)[\w.-]+")
+# The age of the child a box was made for.
+AGE = re.compile(r"\b\d+[- ]years?[- ]old\b", re.I)
 FORBIDDEN = re.compile(r"(?:\.pyc|\.DS_Store|(?:^|/)(?:prenom|child_name)\.txt)$|(?:^|/)(?:ref|perso|personal|my-box)/")
 
 # Third-party text we do not rewrite, and the word lists of this very check.
@@ -121,6 +124,8 @@ def check_content(name, label, data, private, report):
             report(f"{label}:{n}: home network address")
         if HOME.search(line):
             report(f"{label}:{n}: path to a home folder")
+        if AGE.search(line):
+            report(f"{label}:{n}: age of a child")
         if french and looks_french(line):
             report(f"{label}:{n}: looks French")
 
@@ -145,9 +150,10 @@ def list_files(root):
     if os.path.isfile(root):
         return [""]
     r = subprocess.run(["git", "-C", root, "ls-files", "-co", "--exclude-standard", "-z"], capture_output=True)
-    if r.returncode == 0:
-        names = r.stdout.decode("utf-8").split("\0")
-        return sorted({n for n in names if n and os.path.isfile(os.path.join(root, n))})
+    names = {n for n in r.stdout.decode("utf-8").split("\0") if n and os.path.isfile(os.path.join(root, n))}
+    if r.returncode == 0 and names:
+        return sorted(names)
+    # not a repository, or a folder that git ignores, such as dist/: read all of it
     found = []
     for folder, _, files in os.walk(root):
         found += [os.path.relpath(os.path.join(folder, f), root).replace(os.sep, "/") for f in files]
@@ -173,6 +179,9 @@ def main(argv=None):
         for name in list_files(root):
             count += 1
             check_file(root, name, private, problems.append)
+    if count == 0:
+        print("nothing to check here", file=sys.stderr)
+        return 2
     for line in problems:
         print(line)
     print(f"{count} files checked, {len(problems)} problems", file=sys.stderr)

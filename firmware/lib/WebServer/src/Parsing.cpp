@@ -17,6 +17,7 @@
   License along with this library; if not, write to the Free Software
   Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
   Modified 8 May 2015 by Hristo Gochkov (proper post and file upload handling)
+  Modified December 2026 for the Open Story Box: an upload that sends nothing for HTTP_UPLOAD_IDLE_TIMEOUT is aborted
 */
 
 #include <Arduino.h>

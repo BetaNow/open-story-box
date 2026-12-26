@@ -74,5 +74,6 @@ ok="$(cat "$TMP"/*.result 2>/dev/null | grep -c "^OK ")"
 failed="$(cat "$TMP"/*.result 2>/dev/null | grep -c "^FAILED ")"
 # a test that left no result at all counts as failed
 failed=$((failed + n - 1000 - ok - failed))
+if [ "$n" = 1000 ]; then echo "FAILED: no test matches \"$PATTERN\""; exit 1; fi
 echo "Total: $ok OK, $failed FAILED"
 [ "$failed" = 0 ]

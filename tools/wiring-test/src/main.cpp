@@ -161,7 +161,7 @@ void setup() {
   M5.Display.fillScreen(TFT_BLACK);
   Serial.println("\n=== Open Story Box: wiring test ===");
   beginGrove();
-  testCard();  // before the 2" screen touches the shared wires: tells which one is at fault
+  testCard();  // a first time before the 2" screen touches the shared wires: tells which one is at fault
   testScreen();
   set(SOUND, Mark::Todo, "Press a button: you hear a note");
 }
@@ -205,6 +205,13 @@ void loop() {
     set(SOUND, Mark::Ok, "If you heard the note, it works");
   }
   wasPressed = pressed;
+
+  // A card pushed in later is found too.
+  static uint32_t lastCard = 0;
+  if (lines[CARD].mark != Mark::Ok && now - lastCard >= 3000) {
+    testCard();
+    lastCard = millis();
+  }
 
   static uint32_t lastDraw = 0;
   if (now - lastDraw >= 100) {

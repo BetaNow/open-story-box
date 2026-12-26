@@ -92,7 +92,7 @@ bash tools/api_smoke.sh http://story-box.local story.mp3
 - The board must be forced to `board_M5CardputerADV`: automatic detection takes it for a bare Stamp-S3.
 - The screen starts at 4 MHz, then runs at 10 MHz. Faster is not reliable with jumper wires.
 - The screen and the SD card share the same bus. Never read one while you write to the other.
-- The WebServer library is a copy of the Arduino one, with a longer timeout: without it, uploads stop when the box is busy.
+- The WebServer library is a copy of the Arduino one, with one change: an upload that sends nothing for 15 seconds is stopped. Without it, a phone that locks in the middle of an upload blocks the box.
 - The page is plain HTTP on a home network. The browser therefore refuses some features there: no cache for the voice, no WebGPU.
 
 ## Make a release
@@ -105,4 +105,8 @@ bash tools/api_smoke.sh http://story-box.local story.mp3
 python3 tools/check_release.py --private-words ~/private-words.txt
 ```
 
-4. Push a tag such as `v1.0.0-beta.2`. GitHub builds the programs, the checksums and the installation page.
+4. Push a tag such as `v1.0.0-beta.2`. GitHub runs the tests, builds the programs and the checksums, and makes a **draft** release.
+5. Read the draft on GitHub, then publish it.
+6. In the Actions tab, run **Installation page** from the main branch, with the tag. The page is then online.
+
+Only once, for a new repository: in Settings → Pages, choose **GitHub Actions** as the source. The repository must be public.

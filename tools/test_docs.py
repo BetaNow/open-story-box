@@ -40,6 +40,16 @@ class DocsTest(unittest.TestCase):
                             missing.append(f"{os.path.relpath(page, ROOT)}: {target} (no such title)")
         self.assertEqual(missing, [])
 
+    def test_the_installation_page_is_published_by_hand_from_the_main_branch(self):
+        """GitHub refuses to publish pages from a tag, and the page must not go online before its release."""
+        def workflow(name):
+            with open(os.path.join(ROOT, ".github", "workflows", name), encoding="utf-8") as f:
+                return f.read()
+        self.assertNotIn("deploy-pages", workflow("release.yml"))
+        pages_yml = workflow("pages.yml")
+        self.assertIn("deploy-pages", pages_yml)
+        self.assertRegex(pages_yml, r"(?m)^on:\n  workflow_dispatch:")
+
     def test_every_picture_has_a_description(self):
         for page in pages():
             with open(page, encoding="utf-8") as f:

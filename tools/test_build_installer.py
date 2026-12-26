@@ -84,6 +84,7 @@ class BuildInstallerTest(unittest.TestCase):
         page = self.read("index.html")
         self.assertIn(self.version(), page)
         self.assertNotIn("%", re.sub(r"\d%", "", page.split("<body")[1]), "a placeholder is left")
+        self.assertIn(f"open-story-box/tree/v{self.version()}", page)  # GPL: the source of this very program
         self.assertRegex(page, r"esp-web-tools@\d+\.\d+\.\d+/")  # exact version
         for manifest in ("story-box.json", "wiring-test.json"):
             self.assertIn(f'manifest="{manifest}"', page)

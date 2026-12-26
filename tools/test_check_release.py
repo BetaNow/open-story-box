@@ -125,6 +125,24 @@ class CheckReleaseTest(unittest.TestCase):
             z.writestr("3D/3dmodel.model", "<model>Zébulon</model>")
         self.assert_reported("box.3mf", "3D/3dmodel.model", "private word")
 
+    def test_finds_the_age_of_a_child(self):
+        self.put("a.cpp", "// a 4 year old would not understand\n")  # check-release: allow
+        self.put("b.md", "Made for a 5-year-old.\n")  # check-release: allow
+        self.assert_reported("a.cpp:1:", "b.md:1:", "age")
+
+    def test_reads_a_folder_that_git_ignores(self):
+        """dist/ is ignored by git, and it is exactly what gets published."""
+        subprocess.run(["git", "init", "-q", self.tree], check=True)
+        self.put(".gitignore", "dist/\n")
+        self.put("dist/program.bin", b"\x00\x00/Users/someone/project\x00")  # check-release: allow
+        r = subprocess.run([sys.executable, SCRIPT, os.path.join(self.tree, "dist")], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("program.bin", r.stdout)
+
+    def test_nothing_to_check_is_an_error(self):
+        code, out = self.run_check()
+        self.assertEqual(code, 2, out)
+
     def test_missing_private_word_file_is_an_error(self):
         r = subprocess.run([sys.executable, SCRIPT, "--private-words", self.words + ".nope", self.tree],
                            capture_output=True, text=True)

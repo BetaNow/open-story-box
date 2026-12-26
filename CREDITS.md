@@ -11,14 +11,14 @@ It stands on the work of many people. Thank you.
 | [ESP8266Audio](https://github.com/earlephilhower/ESP8266Audio), with libmad | 1.9.9 | GPL v3 or later | Earle F. Philhower III; libmad by Underbit Technologies |
 | [M5Unified](https://github.com/m5stack/M5Unified) | 0.2.29 | [MIT](LICENSES/third-party/M5Unified.txt) | M5Stack |
 | [M5GFX](https://github.com/m5stack/M5GFX) | 0.3.1 | [MIT](LICENSES/third-party/M5GFX.txt), with parts under BSD, MIT and the IPA font license | M5Stack, lovyan03 and others |
-| [Adafruit ST7735 and ST7789](https://github.com/adafruit/Adafruit-ST7735-Library) | 1.12.0 | MIT | Adafruit Industries |
+| [Adafruit ST7735 and ST7789](https://github.com/adafruit/Adafruit-ST7735-Library) | 1.12.0 | [MIT](LICENSES/third-party/Adafruit_ST7735_ST7789.txt) | Adafruit Industries |
 | [Adafruit GFX](https://github.com/adafruit/Adafruit-GFX-Library) | 2.0.0 | [BSD](LICENSES/third-party/Adafruit_GFX.txt) | Adafruit Industries |
 | [Adafruit BusIO](https://github.com/adafruit/Adafruit_BusIO) | 1.17.4 | [MIT](LICENSES/third-party/Adafruit_BusIO.txt) | Adafruit Industries |
-| [Adafruit seesaw](https://github.com/adafruit/Adafruit_Seesaw) | 1.7.10 | BSD | Adafruit Industries |
+| [Adafruit seesaw](https://github.com/adafruit/Adafruit_Seesaw) | 1.7.10 | [BSD](LICENSES/third-party/Adafruit_seesaw.txt) | Adafruit Industries |
 | [ArduinoJson](https://arduinojson.org) | 7.4.3 | [MIT](LICENSES/third-party/ArduinoJson.txt) | Benoît Blanchon |
 | [WiFiManager](https://github.com/tzapu/WiFiManager) | 2.0.17 | [MIT](LICENSES/third-party/WiFiManager.txt) | tzapu |
 | [ESP32 Arduino core](https://github.com/espressif/arduino-esp32), with a modified WebServer | from PlatformIO espressif32 6.13.0 | [LGPL 2.1 or later](LICENSES/LGPL-2.1.txt) | Espressif, Ivan Grokhotkov and others |
-| [ESP-IDF](https://github.com/espressif/esp-idf) | same | Apache 2.0 | Espressif |
+| [ESP-IDF](https://github.com/espressif/esp-idf) | same | [Apache 2.0](LICENSES/third-party/Apache-2.0.txt) | Espressif |
 | [Nunito](https://github.com/googlefonts/nunito), on the screen and on the shell | | [SIL OFL 1.1](tools/fonts/OFL.txt) | The Nunito Project Authors |
 
 The tests use [Unity](https://github.com/ThrowTheSwitch/Unity) ([MIT](LICENSES/third-party/Unity.txt)).
