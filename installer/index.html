@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install the Open Story Box</title>
+<meta name="description" content="Send the Open Story Box software to a Cardputer Adv from your browser.">
+<!-- ESP Web Tools, Apache License 2.0: https://github.com/esphome/esp-web-tools -->
+<script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
+<style>
+  :root { color-scheme: light dark; --ink: #1b1d20; --soft: #5b6067; --paper: #ffffff; --line: #dcdfe3; --accent: #1f4f38; --note: #fff4d6; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #eef0f2; --soft: #a9b0b8; --paper: #17191c; --line: #343940; --accent: #7fc8a0; --note: #3a3114; } }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 system-ui, sans-serif; }
+  main { max-width: 42rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .5rem; }
+  h2 { font-size: 1.3rem; margin: 2.5rem 0 .5rem; }
+  p, ul, ol { margin: .6rem 0; }
+  li { margin: .3rem 0; }
+  a { color: var(--accent); }
+  .soft { color: var(--soft); }
+  .note { background: var(--note); border-radius: 10px; padding: .8rem 1rem; }
+  .step { border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.25rem 1.25rem; margin: 1.25rem 0; }
+  .step h2 { margin-top: .25rem; }
+  button { font: 600 17px system-ui, sans-serif; color: #fff; background: #1f4f38; border: 0; border-radius: 10px; padding: .75rem 1.25rem; min-height: 44px; cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  code { font-size: .92em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Install the Open Story Box</h1>
+  <p class="soft">Version %VERSION%, for the M5Stack Cardputer Adv</p>
+
+  <h2>Before you start</h2>
+  <ul>
+    <li>Use a computer with Chrome, Edge or Firefox. An iPhone or an iPad cannot do it.</li>
+    <li>Use a USB-C cable that carries data. Many charging cables do not.</li>
+    <li>Slide the Cardputer’s switch to ON, then plug it into the computer.</li>
+  </ul>
+  <p class="note">Installing erases what is on the Cardputer. The SD card is not touched.</p>
+
+  <section class="step">
+    <h2>1. Test the wiring</h2>
+    <p>Do this first, before you close anything. The screen shows a list, and each line turns green when its part works.</p>
+    <esp-web-install-button manifest="wiring-test.json">
+      <button slot="activate">Install the wiring test</button>
+      <span slot="unsupported">This browser cannot talk to the Cardputer. Open this page in Chrome, Edge or Firefox on a computer.</span>
+      <span slot="not-allowed">This page must be opened with an address that starts with https://.</span>
+    </esp-web-install-button>
+    <p>If both screens stay black, read the results on the computer: once the test is installed, click the button again, then “Logs &amp; Console”. Each part has a line that starts with <code>[TEST]</code>.</p>
+  </section>
+
+  <section class="step">
+    <h2>2. Install the story box</h2>
+    <p>When every line of the test is green, replace the test with the real program.</p>
+    <esp-web-install-button manifest="story-box.json">
+      <button slot="activate">Install the story box</button>
+      <span slot="unsupported">This browser cannot talk to the Cardputer. Open this page in Chrome, Edge or Firefox on a computer.</span>
+      <span slot="not-allowed">This page must be opened with an address that starts with https://.</span>
+    </esp-web-install-button>
+  </section>
+
+  <h2>If the Cardputer is not in the list</h2>
+  <ol>
+    <li>Try another cable, then another USB port.</li>
+    <li>Unplug the Cardputer and slide its switch to OFF.</li>
+    <li>Hold its G0 button, plug it in while holding, then let go. It now waits for a program, with a black screen.</li>
+    <li>Click the install button again. When it is done, unplug, slide the switch to ON and plug it back in.</li>
+  </ol>
+
+  <h2>Files</h2>
+  <p>To install without this page, download the files and follow <a href="https://github.com/BetaNow/open-story-box/blob/main/docs/04-install-the-software.md">the guide</a>. To update a box that already works, use the update file on the parents’ page.</p>
+  <ul>
+    <li><a href="open-story-box-%VERSION%-update.bin" download>Update file</a>, for a box that already works</li>
+    <li><a href="open-story-box-%VERSION%-install.bin" download>Full program</a>, for a new Cardputer</li>
+    <li><a href="wiring-test-%VERSION%.bin" download>Wiring test</a></li>
+    <li><a href="SHA256SUMS.txt">Checksums (SHA-256)</a></li>
+  </ul>
+  <p class="soft">The program is free software, under the <a href="https://github.com/BetaNow/open-story-box/blob/main/LICENSE">GNU GPL v3</a>. This is a hobby project, not a certified toy: an adult builds the box and stays near the child.</p>
+</main>
+</body>
+</html>

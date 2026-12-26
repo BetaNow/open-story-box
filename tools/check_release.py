@@ -22,7 +22,8 @@ import zipfile
 
 ALLOW = "check-release: allow"
 LAN = re.compile(r"\b(?:192\.168|10\.\d{1,3})\.\d{1,3}\.\d{1,3}\b")
-HOME = re.compile(r"(?:/Users/|/home/|[A-Z]:\\Users\\)(?!runner\b)[\w.-]+")
+# "runner" builds the releases; "brnomac003" built the compiler and is in every ESP32 program.
+HOME = re.compile(r"(?:/Users/|/home/|[A-Z]:\\Users\\)(?!(?:runner|brnomac003)\b)[\w.-]+")
 FORBIDDEN = re.compile(r"(?:\.pyc|\.DS_Store|(?:^|/)(?:prenom|child_name)\.txt)$|(?:^|/)(?:ref|perso|personal|my-box)/")
 
 # Third-party text we do not rewrite.
