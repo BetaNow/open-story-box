@@ -1,0 +1,917 @@
+/* Parents' page: "the library", for adults.
+   Light by default, dark when the device is. Text sizes in rem (1 rem = 17 px, the iPhone's body
+   text) to follow the text size chosen on the iPhone. */
+
+:root {
+  color-scheme: light dark;
+  --ground: #ffffff;
+  --surface: #ffffff;          /* sheets */
+  --ink: #151617;
+  --muted: #6b6e73;
+  --line: #e6e7e9;
+  --green: #1e4d38;            /* bottle green: main action */
+  --green-press: #173d2c;
+  --green-text: #1e6a47;       /* text and icons when active */
+  --green-tint: #e7efeb;       /* background of an active state */
+  --on-green: #ffffff;
+  --warn: #9a3b20;             /* "no announcement", deletion */
+  --blank: #eff0f1;            /* missing cover */
+  --awake: #2a9a62;            /* "box connected" dot */
+  --notice: #151617;           /* "WiFi off" banner and messages */
+  --on-notice: #ffffff;
+  --notice-edge: transparent;
+  --error: #9a3b20;
+  --on-error: #ffffff;
+  --focus: #1e4d38;
+  --hover: #f3f4f5;
+  --press: #e8e9eb;            /* pressed button (touch feedback) */
+  --quiet: #eff0f1;            /* secondary button ("Cancel", "Close" cross) */
+  --quiet-press: #e3e4e6;
+  --row-press: #f3f4f5;        /* pressed sheet row (the grey of hints keeps 4.5:1 on it) */
+  --field-edge: #8d9095;       /* edge of an input field (3:1) */
+  --scrim: rgb(21 22 23 / .4);
+  --select: rgb(30 106 71 / .2);
+  --cover-radius: 6px;
+  --cover-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 8px 18px rgb(0 0 0 / .07);
+  --cover-edge: inset 0 0 0 1px rgb(0 0 0 / .06);
+  --cover-hover: rgb(0 0 0 / .05);
+  --cover-press: rgb(0 0 0 / .12);
+  --toast-shadow: 0 2px 4px rgb(0 0 0 / .08), 0 12px 28px rgb(0 0 0 / .18);
+
+  --fs-title: 1.65rem;         /* 28 px */
+  --fs-h2: 1.18rem;            /* 20 px */
+  --fs-small: .88rem;          /* 15 px */
+  --fs-meta: .82rem;           /* 14 px */
+
+  --page: 60rem;
+  --pad-l: max(20px, env(safe-area-inset-left));
+  --pad-r: max(20px, env(safe-area-inset-right));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #121314;
+    --surface: #1b1c1e;
+    --ink: #f2f2f3;
+    --muted: #9a9ca1;
+    --line: #2a2b2e;
+    --green: #2f7a55;
+    --green-press: #286a49;
+    --green-text: #6fcf98;
+    --green-tint: #1b2b23;
+    --warn: #f0a17f;
+    --blank: #222326;
+    --awake: #3fbf7f;
+    --notice: #2c2d31;
+    --on-notice: #f2f2f3;
+    --notice-edge: rgb(255 255 255 / .08);
+    --error: #7c2f19;
+    --focus: #6fcf98;
+    --hover: #1e1f22;
+    --press: #2a2b2f;
+    --quiet: #2a2b2f;
+    --quiet-press: #35363a;
+    --row-press: #26272a;
+    --field-edge: #6c6f74;
+    --scrim: rgb(0 0 0 / .6);
+    --select: rgb(111 207 152 / .3);
+    --cover-shadow: 0 1px 2px rgb(0 0 0 / .4);
+    --cover-edge: inset 0 0 0 1px rgb(255 255 255 / .07);
+    --cover-hover: rgb(255 255 255 / .05);
+    --cover-press: rgb(255 255 255 / .1);
+    --toast-shadow: 0 12px 28px rgb(0 0 0 / .5), inset 0 0 0 1px rgb(255 255 255 / .06);
+  }
+}
+
+/* ---------- Base ---------- */
+html {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, sans-serif;
+  font-size: 106.25%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--ground);
+  color: var(--ink);
+  accent-color: var(--green);
+  caret-color: var(--green-text);
+  scrollbar-color: var(--muted) transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+/* iPhone: text size follows Settings › Display & Brightness › Text Size. */
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  html { font: -apple-system-body; }
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: calc(3rem + env(safe-area-inset-bottom));
+}
+h1, h2, p, ol { margin: 0; }
+ol { padding: 0; list-style: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .4; }
+::selection { background: var(--select); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+a { color: var(--green-text); text-underline-offset: .2em; }
+
+.top, main {
+  max-width: var(--page);
+  margin-inline: auto;
+  padding-left: var(--pad-l);
+  padding-right: var(--pad-r);
+}
+
+/* ---------- Header ---------- */
+.top { padding-top: calc(28px + env(safe-area-inset-top)); }
+.top-line { display: flex; justify-content: space-between; align-items: flex-start; gap: 0 12px; }
+/* "Where to find stories" to the right of the status line; below it when there is no room. */
+.state-line { flex-wrap: wrap; align-items: center; column-gap: 4px; }
+.state-line .text-button { margin-block: -6px; margin-left: auto; }
+h1 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-title);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.status {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: var(--fs-small);
+  line-height: 1.3;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+/* Dot centered on the first line, even when enlarged text wraps. */
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: calc(.65em - 4px);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--muted);
+}
+.status[data-state="awake"] .dot { background: var(--awake); box-shadow: none; }
+.status[data-state="asleep"] .dot { background: var(--warn); box-shadow: none; }
+
+.icon-button {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
+}
+.icon-button .icon { width: 24px; height: 24px; }
+.gear { margin: -6px -10px 0 0; }
+
+/* ---------- Add stories ---------- */
+.add { margin-top: 22px; }
+.primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 3.06rem;         /* 52 px */
+  padding: .5rem 1.25rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--green);
+  color: var(--on-green);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.primary .icon { flex: none; width: 1.18em; height: 1.18em; stroke-width: 2.2; }  /* 20 px, follows the text */
+.primary:active:not(:disabled) { background: var(--green-press); }
+@media (min-width: 40rem) {
+  .primary { width: auto; padding-inline: 1.5rem 1.75rem; }
+}
+
+/* Dropping MP3s on the page (computer): bottle green outline, no animation. */
+.add.dropping { outline: 2px solid var(--green); outline-offset: 10px; border-radius: 12px; }
+.drop-hint { margin: 10px 0 0; font-weight: 600; color: var(--green-text); }
+.note {
+  margin-top: 12px;
+  max-width: 36rem;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  color: var(--muted);
+}
+#send { margin-top: 16px; }
+
+/* ---------- Folded part (box update) ---------- */
+.fold summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-inline: -8px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fold summary::after {   /* chevron: folded ↓, open ↑ (no motion) */
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: -4px 4px 0 auto;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.fold[open] summary::after { margin-top: 4px; transform: rotate(-135deg); }
+.fold summary:active { background: var(--row-press); }
+@media (hover: hover) {
+  .fold summary:hover:not(:active) { background: var(--row-press); }
+}
+
+/* ---------- To send ---------- */
+.pending-zone { max-width: 42rem; margin-top: 26px; }   /* on a computer, a title does not stretch across the page */
+.pending-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin-bottom: 2px;
+}
+/* One row per file, like the story list: 64 px cover, editable title, then the status ("Ready",
+   the progress bar, "Added to the box" or the reason) and "Remove". */
+.pending > li {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  padding: 12px 0;
+}
+.pending > li + li { border-top: 1px solid var(--line); }
+.pending-text { min-width: 0; }
+/* Cover not known yet: the box will give the color (dashed circle). */
+.disc.unset { background: none; box-shadow: none; border: 1.5px dashed var(--field-edge); }
+.title-field {
+  resize: none;
+  overflow: hidden;
+  min-height: 2.6rem;          /* 44 px */
+  padding: .45rem .7rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+/* During and after sending, the title is no longer a field: text, as in the list. */
+.title-field[readonly] {
+  min-height: 0;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.title-field[readonly]:focus-visible { outline-offset: 2px; }
+.pending-line {
+  display: flex;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 44px;
+}
+.pending-status, .pending-line .field-error {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--fs-meta);
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+.pending-status { color: var(--muted); }
+.pending-status.warn { color: var(--warn); }
+.pending-status.ok { display: flex; align-items: flex-start; gap: 6px; color: var(--green-text); font-weight: 500; }
+.pending-status .icon { flex: none; width: 1.2em; height: 1.2em; margin-top: .05em; stroke-width: 2.2; }
+.pending-status .flag { display: block; color: var(--warn); font-weight: 400; }   /* "No announcement", as in the grid */
+.pending-line .remove { flex: none; color: var(--muted); }   /* discreet: green is for the main actions */
+.pending-line .remove:active { background: var(--hover); }   /* --press would take the grey under 4.5:1 */
+/* Progress bar: the active green on the grey of discreet buttons. */
+.bar {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--quiet);
+  color: var(--green-text);
+}
+.bar::-webkit-progress-bar { background: var(--quiet); }
+.bar::-webkit-progress-value { background: var(--green-text); border-radius: 3px; }
+.bar::-moz-progress-bar { background: var(--green-text); border-radius: 3px; }
+.pending-zone .note { margin-top: 10px; }
+#send-note { color: var(--ink); font-weight: 500; }
+
+/* Text read by screen readers only. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- The stories ---------- */
+.shelf { margin-top: 30px; }
+/* Title, then Grid/List and Reorder: on one line if there is room, else a toolbar under the
+   title (phone, large text). */
+.shelf-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  margin-bottom: 8px;
+}
+.shelf-tools { flex: 1 0 auto; display: flex; align-items: center; }
+.shelf-head h2, .pending-head h2 {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: var(--fs-h2);
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+/* The drawing of the first icon (not its 44 px target) lines up with the column when the toggle
+   starts a line; on the title's line, the title's margin makes up for it. */
+.shelf-head h2 { margin-right: 14px; }
+.views { display: flex; margin-left: -14px; }
+.views.away { visibility: hidden; }          /* while reordering */
+.view { position: relative; isolation: isolate; color: var(--muted); }
+.view .icon { width: 22px; height: 22px; }
+.view::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  border-radius: 8px;
+}
+.view[aria-pressed="true"] { color: var(--green-text); }
+.view[aria-pressed="true"]::before { background: var(--green-tint); }
+.text-button {
+  min-height: 44px;
+  margin-left: auto;
+  margin-right: -8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--green-text);
+  font-weight: 500;
+}
+.text-button.done { font-weight: 600; }
+/* Touch feedback (the page removes the iPhone's grey veil). Grid/List: inside the square. */
+.icon-button:not(.view):active, .text-button:active { background: var(--press); }
+.view[aria-pressed="false"]:active::before { background: var(--press); }
+
+.stories > li.empty { padding: 12px 0; color: var(--muted); line-height: 1.45; }
+
+/* One story = one button (cover, title, announcement state). */
+.story {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  text-align: start;
+}
+.cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--cover-radius);
+  box-shadow: var(--cover-shadow);
+}
+.cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--cover-edge);
+}
+.cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cover.blank { display: grid; place-items: center; background: var(--blank); }
+.disc {
+  width: 44%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: inset 0 -6px 14px rgb(0 0 0 / .12);
+}
+.title { display: block; font-weight: 600; overflow-wrap: anywhere; }
+
+/* Grid: two columns on a phone, more on a large screen. */
+.as-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+  padding-top: 6px;
+}
+@media (min-width: 40rem) {
+  .as-grid { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 24px 20px; }
+}
+.cap {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 8px;
+  margin-top: 10px;
+  font-size: var(--fs-small);
+  line-height: 1.33;
+}
+.cap .num { color: var(--muted); font-variant-numeric: tabular-nums; }
+.cap .flag { grid-column: 2; font-size: var(--fs-meta); line-height: 1.3; color: var(--warn); }
+.as-grid .story:active .cover::after { background: var(--cover-press); }
+
+/* List and Reorder: one row per story, 64 px cover. */
+.as-list > li + li, .reordering > li + li { border-top: 1px solid var(--line); }
+.as-list .story, .reordering .story {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 10px 0;
+}
+/* The touch background spills a little out of the column; the cover stays aligned. */
+.as-list .story {
+  grid-template-columns: 64px minmax(0, 1fr) 24px;
+  width: calc(100% + 16px);
+  margin-inline: -8px;
+  padding-inline: 8px;
+  border-radius: 10px;
+}
+.as-list .story:active { background: var(--hover); }   /* --press would take the grey under 4.5:1 */
+.as-list .story:active .cover::after { background: var(--cover-press); }
+.text { display: block; min-width: 0; }
+.as-list .title, .reordering .title { line-height: 1.3; }
+.meta {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-meta);
+  line-height: 1.35;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.meta.warn { color: var(--warn); }
+.as-list .icon-more { width: 22px; height: 22px; color: var(--muted); }
+.reordering > li { display: flex; align-items: center; gap: 10px; }
+.reordering .story { flex: 1 1 auto; min-width: 0; }
+.arrows { flex: none; display: flex; gap: 6px; }
+.arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--hover);
+  color: var(--ink);
+  touch-action: manipulation;  /* two quick taps = two moves, not a zoom */
+}
+.arrow .icon { width: 24px; height: 24px; }
+.arrow:active:not([aria-disabled="true"]) { background: var(--press); }
+/* At the end: only the icon fades, so the focus ring stays sharp. */
+.arrow[aria-disabled="true"] { cursor: default; background: color-mix(in srgb, var(--hover) 40%, transparent); }
+.arrow[aria-disabled="true"] .icon { opacity: .35; }
+
+/* Select: a checkbox on each story, a bar stuck to the bottom of the screen. */
+.shelf-tools { flex-wrap: wrap; }
+.text-button + .text-button { margin-left: 6px; }
+#select:not([hidden]) + #reorder:not([hidden]) { margin-left: 6px; }
+.tick {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--field-edge);
+  color: transparent;
+}
+.tick .icon { width: 20px; height: 20px; stroke-width: 2.6; }
+.story[aria-pressed="true"] .tick { background: var(--green); box-shadow: none; color: #fff; }
+.as-grid .story { position: relative; }
+.as-grid .tick { position: absolute; top: 8px; right: 8px; }
+.as-grid .story[aria-pressed="true"] .cover::after { box-shadow: inset 0 0 0 4px var(--green); }
+.as-list.selecting .story { grid-template-columns: 64px minmax(0, 1fr) 28px; }
+.as-list .story[aria-pressed="true"] { background: var(--green-tint); }
+.bulk {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  margin: 16px calc(-1 * var(--pad-r)) 0 calc(-1 * var(--pad-l));   /* full width: nothing shows behind */
+  padding: 8px var(--pad-r) calc(14px + env(safe-area-inset-bottom)) var(--pad-l);
+  border-top: 1px solid var(--line);
+  background: var(--ground);
+}
+.bulk-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.bulk-count { font-weight: 600; font-variant-numeric: tabular-nums; }
+.bulk .sheet-buttons { margin-top: 4px; max-width: 30rem; }
+.bulk .sheet-buttons > button { flex: 1 1 0; min-width: 0; padding-inline: .5rem; }   /* side by side even with large text */
+#bulk-stop { width: 100%; max-width: 30rem; margin-top: 4px; }
+.bulk-titles { margin: 0; padding-left: 1.2rem; max-height: 12rem; overflow: auto; }
+.bulk-titles li { padding: 3px 0; overflow-wrap: anywhere; }
+/* Upload tracker: under the selection bar if there is one. */
+.track .bar { margin-top: 2px; }
+.track-detail {
+  margin-top: 8px;
+  overflow: hidden;
+  font-size: var(--fs-small);
+  line-height: 1.35;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+body.sending #bulk { bottom: var(--track-height, 0); }
+body:has(> main .bulk:not([hidden])) > .message { bottom: calc(8.6rem + env(safe-area-inset-bottom)); }
+
+@media (hover: hover) {
+  .icon-button:not(.view):hover:not(:disabled):not(:active), .text-button:hover:not(:active) { background: var(--hover); }
+  .view[aria-pressed="false"]:hover { color: var(--ink); }
+  .view[aria-pressed="false"]:hover:not(:active)::before { background: var(--hover); }
+  .arrow:hover:not([aria-disabled="true"]):not(:active) { background: var(--press); }
+  .as-list .story:hover:not(:active) { background: var(--hover); }
+  .as-grid .story:hover:not(:active) .cover::after { background: var(--cover-hover); }
+  .primary:hover:not(:disabled) { background: var(--green-press); }
+}
+
+/* ---------- Top banner: the box's WiFi is off, or its SD card is missing ---------- */
+.asleep { position: sticky; top: 0; z-index: 5; }
+.band {
+  /* Text aligned with the page column; each side keeps its own safe margin. */
+  padding: calc(12px + env(safe-area-inset-top)) 0 12px;
+  padding-left: calc(max(0px, (100% - var(--page)) / 2) + var(--pad-l));
+  padding-right: calc(max(0px, (100% - var(--page)) / 2) + var(--pad-r));
+  background: var(--notice);
+  box-shadow: inset 0 -1px 0 var(--notice-edge);
+  color: var(--on-notice);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1.35;
+}
+/* The banner already takes the top safe margin (notch, status bar): the header does not count it
+   a second time. */
+.asleep:not(:empty) + .top { padding-top: 28px; }
+
+/* ---------- Messages (bottom of the screen; at the top when a sheet is open) ---------- */
+.message {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 10;
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+  pointer-events: none;
+}
+dialog .message { top: calc(16px + env(safe-area-inset-top)); bottom: auto; }
+.toast {
+  max-width: 36rem;
+  margin-inline: auto;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--notice);
+  color: var(--on-notice);
+  line-height: 1.4;
+  font-weight: 500;
+  box-shadow: var(--toast-shadow);
+}
+.toast.error { background: var(--error); color: var(--on-error); }
+
+/* ---------- Sheets (story actions, settings, help) ---------- */
+dialog.sheet {
+  width: 100%;
+  max-width: 100%;
+  max-height: calc(100% - 2.5rem - env(safe-area-inset-top));
+  margin: auto 0 0;
+  padding: 1.25rem var(--pad-r) calc(1.25rem + env(safe-area-inset-bottom)) var(--pad-l);
+  border: 0;
+  border-radius: 14px 14px 0 0;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 -2px 6px rgb(0 0 0 / .06), 0 -12px 32px rgb(0 0 0 / .12);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+dialog.sheet::backdrop { background: var(--scrim); }
+dialog.sheet[open] { animation: sheet-up 200ms cubic-bezier(.22, .9, .3, 1); }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@media (min-width: 40rem) {
+  /* Anchored at the top (not centered): when the view changes height (actions, rename, confirm;
+     update unfolded), the top of the sheet does not move. */
+  dialog.sheet {
+    max-width: 30rem;
+    max-height: calc(100% - 24vh);
+    margin: 12vh auto auto;
+    padding: 1.5rem;
+    border-radius: 14px;
+  }
+  dialog.sheet[open] { animation-name: sheet-rise; }
+  @keyframes sheet-rise { from { transform: translateY(1.5rem); opacity: 0; } }
+}
+
+/* ---------- A story's action sheet ---------- */
+/* "Close" cross (44 px target, 32 px circle): in a zero-height bar stuck to the top of the sheet,
+   to stay within reach when the sheet scrolls (large text, long title). The header's last column
+   keeps room for it. */
+.sheet-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+  height: 0;
+}
+/* Header: reminder of the cover and title. */
+.sheet-head {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 32px;
+  gap: 14px;
+  align-items: start;          /* cover at the top when a long title takes several lines */
+  padding-bottom: 16px;
+}
+.sheet-heading { align-self: center; min-width: 0; }
+.sheet-head .title {
+  font-size: var(--fs-h2);
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.sheet-head .meta { margin-top: 4px; }
+.sheet-close {
+  position: relative;
+  isolation: isolate;
+  align-self: start;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -6px -6px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+}
+.sheet-close::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--quiet);
+}
+.sheet-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+.sheet-close:active::before { background: var(--quiet-press); }
+
+/* Actions: one row per action, like the story list (rules, touch background). */
+.sheet-actions { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.sheet-actions > li + li { border-top: 1px solid var(--line); }
+.sheet-action {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  width: calc(100% + 16px);
+  min-height: 3.24rem;         /* 55 px */
+  margin-inline: -8px;
+  padding: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
+  text-align: start;
+}
+.sheet-action .icon { width: 22px; height: 22px; justify-self: center; color: var(--muted); }
+.action-text { display: block; min-width: 0; }
+.action-label { display: block; font-weight: 500; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.action-hint {
+  display: block;
+  margin-top: 1px;
+  font-size: var(--fs-meta);
+  line-height: 1.35;
+  color: var(--muted);
+}
+.sheet-action.danger, .sheet-action.danger .icon { color: var(--warn); }
+.sheet-action[aria-disabled="true"] { cursor: progress; }
+.sheet-action[aria-disabled="true"] .icon, .sheet-action.playing .icon { color: var(--green-text); }
+.sheet-action:active:not(:disabled):not([aria-disabled="true"]) { background: var(--row-press); }
+
+/* Rename, confirm deletion: the sheet changes, the header stays. */
+.sheet-form, .sheet-confirm { padding-top: 18px; border-top: 1px solid var(--line); }
+.field-label { display: block; margin-bottom: 8px; font-size: var(--fs-small); font-weight: 600; }
+.sheet-form .title-field {
+  min-height: 3.06rem;         /* 52 px, one centered line; grows with a long title */
+  padding: .78rem .8rem;
+}
+.title-field {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--field-edge);
+  border-radius: 10px;
+  background: var(--ground);
+  color: var(--ink);
+}
+.title-field:focus-visible { outline-offset: -1px; }
+.title-field[aria-invalid="true"] { border-color: var(--warn); }
+.field-error { margin-top: 8px; font-size: var(--fs-small); color: var(--warn); }
+.field-error:empty { display: none; }
+.sheet-question { font-size: 1.06rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.sheet-question:focus { outline: none; }   /* text read first, not a control */
+
+/* Two buttons side by side, stacked if enlarged text no longer fits. */
+.sheet-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.sheet-buttons > button { flex: 1 1 9rem; }
+.secondary, .danger-button {
+  min-height: 3.06rem;
+  padding: .5rem 1rem;
+  border: 0;
+  border-radius: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.secondary { background: var(--quiet); color: var(--ink); }
+.danger-button { background: var(--error); color: var(--on-error); }
+.sheet-buttons > .primary { width: auto; padding-inline: 1rem; }
+.secondary:active { background: var(--quiet-press); }
+.danger-button:active:not([aria-disabled="true"]) { filter: brightness(.9); }
+.primary[aria-disabled="true"], .danger-button[aria-disabled="true"] { cursor: progress; }
+
+/* Change cover: exact preview, Emoji / Photo tabs, grid, background. Nothing moves. */
+.cover-preview { width: 160px; margin: 0 auto 18px; }
+.cover-preview canvas { display: block; width: 100%; height: 100%; }
+.cover-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--quiet);
+}
+.cover-tab {
+  min-height: 44px;
+  padding: .4rem .75rem;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--ink);
+  font-weight: 600;
+}
+.cover-tab[aria-pressed="true"] { background: var(--surface); color: var(--green-text); box-shadow: inset 0 0 0 1px var(--line); }
+.cover-tab[aria-pressed="false"]:active { background: var(--quiet-press); }
+.cover-panel { margin-top: 16px; }
+/* Cells of at least 44 px (2.6rem) that grow with the text (the emoji follows), and 8 per row at
+   most (12.5%): 3 full rows at 390 px as on a computer, touching and slightly overflowing to fit
+   at 390 px. */
+.emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(2.6rem, 12.5%), 1fr));
+  margin: 0 -4px 16px;
+}
+.emoji-choice {
+  min-height: 2.6rem;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font-size: 1.6rem;
+  line-height: 1;
+  touch-action: manipulation;
+}
+.emoji-choice:active { background: var(--row-press); }
+.emoji-choice[aria-pressed="true"] { background: var(--green-tint); box-shadow: inset 0 0 0 2px var(--green-text); }
+.emoji-field { max-width: 10rem; min-height: 3.06rem; padding: .5rem .8rem; font-size: 1.25rem; }
+.emoji-field + .note { margin-top: 8px; }
+.cover-panel .note + .field-label { margin-top: 16px; }
+/* Background dots: the box's colors; the chosen one has a tick and a ring. */
+.swatches { display: grid; grid-template-columns: repeat(4, 44px); gap: 12px 16px; }
+.swatch {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: var(--cover-edge);
+}
+.swatch .icon { width: 22px; height: 22px; stroke-width: 2.6; visibility: hidden; }
+.swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
+.swatch[aria-pressed="true"] .icon { visibility: visible; }
+.swatch:focus-visible { outline-offset: 6px; }
+/* Exact color: a square (not a circle, kept for the box's colors) and its code. */
+.color-pick { display: flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 16px; font-weight: 500; cursor: pointer; }
+.color-well {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  box-shadow: 0 0 0 1px var(--line);
+  overflow: hidden;
+  cursor: pointer;
+}
+.color-well::-webkit-color-swatch-wrapper { padding: 0; }
+.color-well::-webkit-color-swatch { border: 0; border-radius: 10px; }
+.color-well::-moz-color-swatch { border: 0; border-radius: 10px; }
+.color-well.chosen { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
+.color-well:focus-visible { outline-offset: 6px; }
+.color-value { margin-left: auto; color: var(--muted); font-size: var(--fs-small); font-weight: 400; }
+.cover-pick { display: block; width: 100%; }
+.cover-panel .note { margin-top: 10px; }
+/* On an iPhone (Safari bars included), the grid pushes "Cancel / Save" below the edge: they stay
+   stuck to the bottom of the sheet, on its surface, under a rule. The bar covers the sheet's
+   padding (sides, bottom, gesture area) so nothing scrolls underneath. */
+.cover-editor .sheet-buttons {
+  position: sticky;
+  bottom: calc(-1.25rem - env(safe-area-inset-bottom));
+  z-index: 1;
+  margin: 20px calc(-1 * var(--pad-r)) calc(-1.25rem - env(safe-area-inset-bottom)) calc(-1 * var(--pad-l));
+  padding: 12px var(--pad-r) calc(1.25rem + env(safe-area-inset-bottom)) var(--pad-l);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+@media (min-width: 40rem) {
+  .swatches { grid-template-columns: repeat(8, 44px); gap: 10px; }
+  .cover-editor .sheet-buttons { bottom: -1.5rem; margin: 20px -1.5rem -1.5rem; padding: 12px 1.5rem 1.5rem; }
+}
+
+@media (hover: hover) {
+  .emoji-choice:hover:not(:active):not([aria-pressed="true"]) { background: var(--row-press); }
+  .cover-tab[aria-pressed="false"]:hover:not(:active) { background: var(--quiet-press); }
+  .sheet-action:hover:not(:disabled):not([aria-disabled="true"]):not(:active) { background: var(--row-press); }
+  .sheet-close:hover:not(:active)::before { background: var(--quiet-press); }
+  .secondary:hover:not(:active) { background: var(--quiet-press); }
+  .danger-button:hover:not([aria-disabled="true"]) { filter: brightness(.92); }
+}
+
+/* ---------- Settings (gear): same sheet, header, rules and buttons as the actions ---------- */
+.settings-head { grid-template-columns: minmax(0, 1fr) 32px; align-items: center; min-height: 38px; padding-bottom: 12px; }
+.settings-section { padding-block: 18px; border-top: 1px solid var(--line); }
+.settings-heading { display: block; font-size: 1rem; font-weight: 600; line-height: 1.3; }
+.volume-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.volume-value { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.settings-section input[type="range"] {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 4px 0 0;
+  accent-color: var(--green-text);
+  cursor: pointer;
+}
+.settings-section input[type="range"]:disabled { cursor: default; opacity: .4; }
+.settings-section .note { margin-top: 4px; }
+.settings-section .note.caution { margin-top: 10px; color: var(--ink); }
+.infos {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  margin: 8px 0 0;
+}
+.infos dt, .infos dd { margin: 0; padding: 11px 0; border-top: 1px solid var(--line); line-height: 1.35; }
+.infos dt { padding-right: 20px; color: var(--muted); }
+.infos dd { text-align: end; font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.settings-section select.title-field, .settings-section input.title-field { min-height: 3.06rem; margin-top: 8px; padding: .5rem .8rem; }
+.check-row { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.check-row input { flex: none; width: 1.3rem; height: 1.3rem; margin: 0; accent-color: var(--green-text); }
+.check-row input:disabled { cursor: default; opacity: .4; }
+.help-rule { margin: 0; padding-bottom: 16px; font-weight: 600; line-height: 1.4; }
+.settings-section .settings-heading a { display: inline-block; min-height: 1.6rem; }
+.settings-update { padding-block: 6px 0; }
+.update-body { padding: 4px 0 14px; }
+.update-body .secondary { display: block; width: 100%; margin-top: 14px; }
+.update-body .secondary[aria-disabled="true"] { cursor: progress; opacity: .5; }
+.update-body progress { display: block; width: 100%; height: 8px; margin-top: 14px; accent-color: var(--green-text); }
+.update-status { margin-top: 12px; font-size: var(--fs-small); line-height: 1.4; font-variant-numeric: tabular-nums; }
+.update-status:empty { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

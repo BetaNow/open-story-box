@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121314" media="(prefers-color-scheme: dark)">
+<title>Story Box</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="asleep" class="asleep" role="status" aria-live="polite"></div>
+
+<header class="top">
+  <div class="top-line">
+    <h1 id="page-title">Story Box</h1>
+    <button id="open-settings" class="icon-button gear" type="button" aria-label="Settings" aria-haspopup="dialog" data-icon="gear"></button>
+  </div>
+  <div class="top-line state-line">
+    <p id="status" class="status" data-state="connecting"><span class="dot" aria-hidden="true"></span><span class="status-text">Connecting to the box…</span></p>
+    <button id="open-help" class="text-button" type="button" aria-haspopup="dialog">Where to find stories</button>
+  </div>
+</header>
+
+<main>
+  <div class="add">
+    <button id="add" class="primary" type="button" data-icon="plus">Add stories</button>
+    <p id="add-reason" hidden></p>
+    <p id="drop-hint" class="drop-hint" hidden>Drop your MP3 files here</p>
+    <input id="add-files" type="file" accept=".mp3,audio/mpeg" multiple hidden>
+    <section id="pending-zone" class="pending-zone" aria-labelledby="pending-title" hidden>
+      <div class="pending-head">
+        <h2 id="pending-title">To send</h2>
+        <button id="pending-close" class="text-button" type="button" hidden>Close</button>
+      </div>
+      <ol id="pending" class="pending" role="list"></ol>
+      <button id="send" class="primary" type="button" aria-describedby="tts-note">Send to box</button>
+      <p id="send-note" class="note" hidden>Keep this page in front of you while sending, without switching tabs. On a laptop, leave the lid open, and plug it in if you’re sending many stories.</p>
+      <p id="tts-note" class="note"></p>
+    </section>
+    <p id="add-live" class="visually-hidden" role="status" aria-live="polite"></p>
+  </div>
+
+  <section id="stories-section" class="shelf" aria-labelledby="shelf-title">
+    <div class="shelf-head">
+      <h2 id="shelf-title">In the box’s order</h2>
+      <div class="shelf-tools" hidden>
+        <div class="views" role="group" aria-label="View">
+          <button id="view-grid" class="icon-button view" type="button" aria-label="Grid" aria-pressed="false" data-icon="grid"></button>
+          <button id="view-list" class="icon-button view" type="button" aria-label="List" aria-pressed="true" data-icon="list"></button>
+        </div>
+        <button id="select" class="text-button" type="button">Select</button>
+        <button id="reorder" class="text-button" type="button">Reorder</button>
+      </div>
+    </div>
+    <ol id="stories" class="stories" role="list"></ol>
+    <div id="bulk" class="bulk" role="group" aria-label="Selected stories" hidden>
+      <div class="bulk-head">
+        <p id="bulk-count" class="bulk-count"></p>
+        <p id="bulk-live" class="visually-hidden" role="status"></p>
+        <button id="bulk-all" class="text-button" type="button">All</button>
+      </div>
+      <div id="bulk-choices" class="sheet-buttons">
+        <button id="bulk-more" class="secondary" type="button">More actions</button>
+        <button id="bulk-delete" class="danger-button" type="button">Delete</button>
+      </div>
+      <button id="bulk-stop" class="secondary" type="button" hidden>Stop</button>
+    </div>
+  </section>
+
+  <div id="sending" class="bulk track" role="group" aria-label="Sending" hidden>
+    <div class="bulk-head">
+      <p id="sending-count" class="bulk-count"></p>
+      <button id="sending-stop" class="text-button" type="button">Stop</button>
+    </div>
+    <progress id="sending-bar" class="bar" max="1" value="0" aria-label="Sending progress"></progress>
+    <p id="sending-detail" class="track-detail"></p>
+  </div>
+</main>
+
+<dialog id="sheet" class="sheet" aria-labelledby="sheet-title" aria-describedby="sheet-meta"></dialog>
+<dialog id="help" class="sheet" aria-labelledby="help-title">
+  <div class="sheet-bar"><button id="help-close" class="sheet-close" type="button" aria-label="Close" data-icon="close"></button></div>
+  <div class="sheet-head settings-head"><h2 id="help-title" class="title" tabindex="-1">Where to find stories</h2></div>
+  <p class="help-rule">Only use recordings you have the right to use.</p>
+  <div class="settings-section">
+    <h3 class="settings-heading"><a href="https://librivox.org" target="_blank" rel="noopener noreferrer">LibriVox</a></h3>
+    <p class="note">Free audiobooks read by volunteers, public domain in the USA: download the MP3 files, then drop them here. On a phone, use “Add stories”.</p>
+  </div>
+  <div class="settings-section">
+    <h3 class="settings-heading">Your own voice</h3>
+    <p class="note">Record a story with a phone or computer and add the MP3.</p>
+  </div>
+  <div class="settings-section">
+    <h3 class="settings-heading">Which files work</h3>
+    <p class="note">MP3 files.</p>
+  </div>
+</dialog>
+<dialog id="bulk-sheet" class="sheet" aria-labelledby="bulk-title"></dialog>
+<dialog id="settings" class="sheet" aria-labelledby="settings-title"></dialog>
+<div id="message" class="message">
+  <div id="message-info" role="status" aria-live="polite"></div>
+  <div id="message-error" role="alert" aria-live="assertive"></div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
