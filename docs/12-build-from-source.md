@@ -26,7 +26,7 @@ There is nothing else to install: the page has no dependencies, and PlatformIO d
 From the project folder:
 
 ```bash
-node --test web/test/
+node --test "web/test/*.test.mjs"
 ```
 
 ```bash
