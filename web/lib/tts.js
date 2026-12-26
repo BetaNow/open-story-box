@@ -93,13 +93,11 @@ export async function audioFileToWav(file, maxSeconds = 20) {
 // ---------- Voice (Pocket TTS, in the browser of the parents' computer) ----------
 // Speech is made on the computer; from a phone, stories are sent without an announcement (the box
 // beeps) and the page says so.
-// Voice chosen by ear: Pocket TTS by Kyutai, "Estelle".
-const VOICE = 'estelle';
-// Switched off: this voice only speaks French. Parents add their own recording instead.
-export const VOICE_ENABLED = false;
-// Downloaded once per visit: model ≈ 121 MB (Hugging Face) + onnxruntime-web ≈ 15 MB (jsDelivr).
-export const VOICE_DOWNLOAD_LABEL = 'about 140 MB';
-// Silence at the start of an announcement: Estelle's first consonant is soft, and the box's
+// false: no automatic voice at all, parents only add their own recording.
+export const VOICE_ENABLED = true;
+// Downloaded once per visit: model ≈ 147 MB (Hugging Face) + onnxruntime-web ≈ 15 MB (jsDelivr).
+export const VOICE_DOWNLOAD_LABEL = 'about 160 MB';
+// Silence at the start of an announcement: the first consonant can be soft, and the box's
 // amplifier starts at the same time as the sound; without this pause, the start of the title is lost.
 const LEAD_SECONDS = 0.1;
 
@@ -126,6 +124,6 @@ export function announcementFromPcm(samples, rate) {
 // downloads (VOICE_DOWNLOAD_LABEL, once per visit: the page is not secure, so the browser cannot
 // keep it; its cache speeds it up afterwards).
 export async function makeAnnouncement(title, onProgress) {
-  const { samples, rate } = await speak(String(title).trim(), VOICE, onProgress);
+  const { samples, rate } = await speak(String(title).trim(), onProgress);
   return new Blob([announcementFromPcm(samples, rate)], { type: 'audio/wav' });
 }

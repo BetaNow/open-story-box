@@ -102,7 +102,7 @@ test('announcement: 0.1 s of silence, then the voice', () => {
 });
 
 // The built-in voice only speaks French for now: it is switched off, on computers too.
-test('built-in voice switched off: not available, even on a computer', async () => {
-  assert.equal(VOICE_ENABLED, false);
-  assert.equal(await ttsAvailable(), false);
+test('built-in voice: offered on a computer that can run it', async () => {
+  assert.equal(VOICE_ENABLED, true);
+  assert.equal(await ttsAvailable(), true);  // Node: not a phone, and has WebAssembly
 });

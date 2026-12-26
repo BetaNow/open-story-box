@@ -112,7 +112,7 @@ export function mountSettings({ link, getInfo, refreshInfo, showMessage, applyNa
         el('dt', { text: 'Version' }), versionCell,
         el('dt', { text: 'Battery' }), batteryCell,
         el('dt', { text: 'Free space' }), spaceCell,
-        // Credit required by the voice model's license (CC BY 4.0); "Estelle" voice: CC0.
+        // Credit required by the license of the voice model (CC BY 4.0).
         VOICE_ENABLED && el('dt', { text: 'Announcement voice' }),
         VOICE_ENABLED && el('dd', { text: 'Pocket TTS by Kyutai (CC BY 4.0)' }))),
 

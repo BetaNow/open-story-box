@@ -1,23 +1,24 @@
-// Announcement voice: Pocket TTS by Kyutai, French model, "Estelle" voice, chosen by ear.
-// int8 ONNX export by Vincweb (https://huggingface.co/Vincweb/pocket-tts-french-onnx),
-// onnxruntime-web in WASM on a single thread.
+// Announcement voice: Pocket TTS by Kyutai, English model, run in the browser of the parents' computer.
+// int8 ONNX export by Kevin AHM (https://huggingface.co/KevinAHM/pocket-tts-onnx), onnxruntime-web in
+// WASM on a single thread.
 // The box's page is plain HTTP (local network address): no WebGPU, no SharedArrayBuffer, no Cache
-// API; about 136 MB downloaded once per visit (the browser's HTTP cache helps).
-// Loop adapted from export/generate_onnx.py and from pocket_tts.
-// Model: CC BY 4.0, "Pocket TTS by Kyutai" (credited in the page's info); Estelle voice: CC0.
+// API; about 160 MB downloaded once per visit (the browser's HTTP cache helps).
+// Loop adapted from pocket_tts_onnx.py (Apache 2.0) and from pocket_tts (MIT).
+// Model: CC BY 4.0, "Pocket TTS by Kyutai" (credited in the page's info).
 // No UI; nothing loads before the first speak().
 
 const ORT_VERSION = '1.31.1';
 const ORT_BASE = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VERSION}/dist/`;
-// Third-party repository: pinned on the commit that was listened to when choosing the voice ("sha"
-// field of https://huggingface.co/api/models/Vincweb/pocket-tts-french-onnx), so that a change in
-// the repository neither changes the voice nor breaks the page. New version: listen again, then
-// change this SHA and the sizes in FILES.
-const HF_COMMIT = '84541283b060685dbc7f9f9d8066f4b00235820c';
-const HF_BASE = `https://huggingface.co/Vincweb/pocket-tts-french-onnx/resolve/${HF_COMMIT}/`;
+// Third-party repositories: pinned on the commits that were listened to when choosing the voice, so that
+// a change there neither changes the voice nor breaks the page. New version: listen again, then change
+// these commits and the sizes in FILES.
+const MODEL_BASE = 'https://huggingface.co/KevinAHM/pocket-tts-onnx/resolve/58a6d00cf13d239b6748cb0769f35c580a8f606c/onnx/english_2026-04/';
+const VOICE_BASE = 'https://huggingface.co/kyutai/tts-voices/resolve/323332d33f997de8394f24a193e1a76df720e01a/';
+// The voice to imitate: a few seconds of someone reading, from Kyutai's list of free voices.
+const VOICE_FILE = 'voice-zero/caro_davy.wav';
 
-// ---------- Generation settings (pocket_tts defaults, see manifest.json) ----------
-const TEMPERATURE = 0.3;             // variance of the Gaussian noise given to the flow head (standard deviation √0.3)
+// ---------- Generation settings (pocket_tts defaults) ----------
+const TEMPERATURE = 0.7;             // variance of the Gaussian noise given to the flow head (standard deviation √0.7)
 const NOISE_CLAMP = null;            // noise truncated to ± this value; null = pure Gaussian (Kyutai default)
 const SAMPLER_DECODE_STEPS = 1;      // LSD steps of the flow head per 80 ms frame (1 = a single call)
 const EOS_THRESHOLD = -4.0;          // speech is over when the end logit passes this threshold
@@ -36,18 +37,18 @@ const COND_DIM = 1024;
 
 // Expected sizes (bytes): only used for the progress bar.
 const FILES = {
-  'manifest.json': 5318,
-  'tokenizer.json': 246403,
-  'text_embeddings.f16': 8194048,
-  'flow_lm_main_int8.onnx': 76063417,
-  'flow_lm_flow_int8.onnx': 9966003,
-  'mimi_decoder_int8.onnx': 22688110,
-  'voices/estelle.f16': 3784704,
+  'bundle.json': 24381,
+  'tokenizer.model': 59339,
+  'bos_before_voice.npy': 4224,
+  'text_conditioner_int8.onnx': 16388384,
+  'mimi_encoder_int8.onnx': 20779616,
+  'flow_lm_main_int8.onnx': 76341079,
+  'flow_lm_flow_int8.onnx': 9962530,
+  'mimi_decoder_int8.onnx': 22684077,
 };
+const VOICE_SIZE = 743528;
 const ORT_WASM = 'ort-wasm-simd-threaded.wasm';
 const ORT_WASM_SIZE = 14848852;
-
-export const VOICES = ['estelle'];
 
 // ---------- Download with progress ----------
 async function fetchBytes(url, onBytes) {
@@ -74,31 +75,41 @@ async function fetchBytes(url, onBytes) {
   return out;
 }
 
-// ---------- float16 -> float32 ----------
-let HALF = null;
-function halfTable() {
-  if (HALF) return HALF;
-  HALF = new Float32Array(65536);
-  for (let h = 0; h < 65536; h++) {
-    const s = h & 0x8000 ? -1 : 1, e = (h >> 10) & 0x1f, m = h & 0x3ff;
-    HALF[h] = e === 0 ? s * m * 2 ** -24 : e === 31 ? (m ? NaN : s * Infinity) : s * (1 + m / 1024) * 2 ** (e - 15);
+// ---------- Tokens: Kyutai's tokenizer.model (SentencePiece, Unigram, byte fallback) ----------
+// The file is a protobuf. Field 1, repeated: a piece { 1: text, 2: score (float), 3: type }. The type is
+// 1 by default, 2 for "unknown", 6 for a byte.
+export function readTokenizer(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let p = 0;
+  const varint = () => {
+    let v = 0, shift = 1, b;
+    do { b = bytes[p++]; v += (b & 127) * shift; shift *= 128; } while (b & 128);
+    return v;
+  };
+  const vocab = [];
+  let unkId = 0, byteFallback = false;
+  while (p < bytes.length) {
+    const tag = varint(), end = varint() + p;
+    if (tag !== 10) { p = end; continue; }
+    let piece = '', score = 0, type = 1;
+    while (p < end) {
+      const field = varint();
+      if (field === 10) { const n = varint(); piece = new TextDecoder().decode(bytes.subarray(p, p + n)); p += n; }
+      else if (field === 21) { score = view.getFloat32(p, true); p += 4; }
+      else if (field === 24) type = varint();
+      else throw new Error('unexpected tokenizer.model');
+    }
+    if (type === 2) unkId = vocab.length;
+    if (type === 6) byteFallback = true;
+    vocab.push([piece, score]);
   }
-  return HALF;
-}
-function halfToFloat(u16, start = 0, count = u16.length - start) {
-  const t = halfTable();
-  const out = new Float32Array(count);
-  for (let i = 0; i < count; i++) out[i] = t[u16[start + i]];
-  return out;
+  return { vocab, unkId, byteFallback };
 }
 
-// ---------- Tokens: Kyutai's tokenizer.json (Unigram, byte fallback), like HF tokenizers ----------
-class Unigram {
-  constructor(json) {
-    const m = json.model;
-    if (m.type !== 'Unigram') throw new Error('unexpected tokenizer.json: ' + m.type);
-    this.unkId = m.unk_id;
-    this.byteFallback = !!m.byte_fallback;
+export class Unigram {
+  constructor(m) {
+    this.unkId = m.unkId;
+    this.byteFallback = m.byteFallback;
     this.ids = new Map();
     this.scores = new Float64Array(m.vocab.length);
     this.root = { next: new Map(), id: -1 };
@@ -115,7 +126,7 @@ class Unigram {
       }
       node.id = id;
     });
-    this.unkScore = min - 10;  // K_UNK_PENALTY of HF tokenizers
+    this.unkScore = min - 10;  // SentencePiece's penalty
   }
   // "Prepend ▁" normalizer then Metaspace pre-tokenization (spaces -> ▁, cut before each ▁).
   encode(text) {
@@ -187,11 +198,17 @@ const WEAK = ',;:-–—';
 const CLOSERS = '"\'”’)]»';  // check-release: allow
 const OPENERS = '"\'“‘([«';  // check-release: allow
 
-function prepareText(raw, replace) {
-  let text = raw.normalize('NFC').trim();
-  text = Array.from(text, (c) => (c in replace ? replace[c] : c)).join('');
+// Signs people type or paste in titles, and how the voice should read them: it only knows plain quotes,
+// and has never seen the others.
+const REPLACE = {
+  '’': "'", '‘': "'", '“': '"', '”': '"', '«': '"', '»': '"', '…': '.', '–': ',', '—': ',',  // check-release: allow
+  '(': ', ', '[': ', ', ')': '', ']': '', '&': ' and ', '#': ' number ', '_': ' ', '/': ' ', '*': ' ', '~': ' ',
+};
+
+export function prepareText(raw) {
+  let text = Array.from(raw.normalize('NFC').trim(), (c) => REPLACE[c] ?? c).join('');
   text = text.split(/\s+/).filter(Boolean).join(' ');
-  text = text.replace(/([.!?…])\s*[,;:]/g, '$1');
+  text = text.replace(/ ,/g, ',').replace(/([.!?…])\s*[,;:]/g, '$1');
   if (!text) throw new Error('Empty text');
   text = text.replace(/;/g, ',');
   const framesAfterEosGuess = text.split(' ').length <= 4 ? 3 : 1;
@@ -214,8 +231,8 @@ function prepareText(raw, replace) {
 
 // Long text: sentences grouped into chunks of at most MAX_TOKENS_PER_CHUNK tokens
 // (simplified split_into_best_sentences: no further split at commas).
-function chunks(text, tok, replace) {
-  const prepared = prepareText(text, replace).text;
+function chunks(text, tok) {
+  const prepared = prepareText(text).text;
   const sentences = prepared.match(/[^.!?…]*[.!?…]+["'”’)\]»]*\s*|[^.!?…]+$/g) || [prepared];  // check-release: allow
   const out = [];
   let cur = '', count = 0;
@@ -259,75 +276,98 @@ async function loadOrt() {
   return ort;
 }
 
+// A fresh state for a model: one tensor per entry of the bundle. `make(type, data, shape)` -> tensor.
+export function initialState(make, entries) {
+  return Object.fromEntries(entries.map(({ input_name: name, dtype, shape, fill }) => {
+    const n = shape.reduce((a, b) => a * b, 1);
+    const data = dtype === 'int64' ? new BigInt64Array(n) : dtype === 'bool' ? new Uint8Array(n) : new Float32Array(n);
+    if (fill === 'ones') data.fill(dtype === 'int64' ? 1n : 1);
+    if (fill === 'nan') data.fill(NaN);
+    return [name, make(dtype, data, shape)];
+  }));
+}
+const carry = (state, out, entries) => { for (const e of entries) state[e.input_name] = out[e.output_name]; };
+
+// Sound file -> mono samples at SAMPLE_RATE (the browser resamples).
+async function decodeVoice(bytes) {
+  const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const audio = await new Ctx(1, 1, SAMPLE_RATE).decodeAudioData(bytes.buffer);
+  const mono = new Float32Array(audio.length);
+  for (let c = 0; c < audio.numberOfChannels; c++) {
+    const data = audio.getChannelData(c);
+    for (let i = 0; i < mono.length; i++) mono[i] += data[i] / audio.numberOfChannels;
+  }
+  return mono;
+}
+
+// Contents of a one-dimension float32 .npy file.
+function readNpy(bytes) {
+  const start = 10 + (bytes[8] | bytes[9] << 8);
+  return new Float32Array(bytes.slice(start).buffer);
+}
+
 async function load(onProgress) {
   const ort = await loadOrt();
-  const sizes = { ...FILES, [ORT_WASM]: ORT_WASM_SIZE };
+  const sizes = { ...FILES, [VOICE_FILE]: VOICE_SIZE, [ORT_WASM]: ORT_WASM_SIZE };
   const total = Object.values(sizes).reduce((a, b) => a + b, 0);
   const got = {};
-  const tick = () => {
-    if (!onProgress) return;
+  const get = async (name, base = MODEL_BASE) => [name, await fetchBytes(base + name, (n) => {
+    got[name] = n;
     let sum = 0;
     for (const k in got) sum += Math.min(got[k], sizes[k]);
-    onProgress(Math.min(1, sum / total));
+    onProgress?.(Math.min(1, sum / total));
+  })];
+  const file = Object.fromEntries(await Promise.all([
+    ...Object.keys(FILES).map((n) => get(n)), get(VOICE_FILE, VOICE_BASE), get(ORT_WASM, ORT_BASE),
+  ]));
+  ort.env.wasm.wasmBinary = file[ORT_WASM];
+
+  const session = (name) => ort.InferenceSession.create(file[name], { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+  const bundle = JSON.parse(new TextDecoder().decode(file['bundle.json']));
+  const E = {
+    ort, bundle,
+    tok: new Unigram(readTokenizer(file['tokenizer.model'])),
+    text: await session('text_conditioner_int8.onnx'),
+    main: await session('flow_lm_main_int8.onnx'),
+    flow: await session('flow_lm_flow_int8.onnx'),
+    mimi: await session('mimi_decoder_int8.onnx'),
   };
-  const get = (name, url = HF_BASE + name) => fetchBytes(url, (n) => { got[name] = n; tick(); });
-  const names = Object.keys(FILES);
-  const jobs = names.map((n) => get(n));
-  jobs.push(get(ORT_WASM, ORT_BASE + ORT_WASM));
-  const bytes = await Promise.all(jobs);
-  const file = Object.fromEntries(names.map((n, i) => [n, bytes[i]]));
-  ort.env.wasm.wasmBinary = bytes[names.length];
+  // The voice sample goes through the encoder, then once through the main model: the state it leaves
+  // there is the voice. The encoder is of no use afterwards.
+  const encoder = await session('mimi_encoder_int8.onnx');
+  const sample = await decodeVoice(file[VOICE_FILE]);
+  const encoded = await encoder.run({ [encoder.inputNames[0]]: new ort.Tensor('float32', sample, [1, 1, sample.length]) });
+  const speaker = encoded[encoder.outputNames[0]].data;
+  await encoder.release?.();
+  const start = readNpy(file['bos_before_voice.npy']);
+  const prompt = new Float32Array(start.length + speaker.length);
+  prompt.set(start);
+  prompt.set(speaker, start.length);
+  E.voice = initialState((type, data, shape) => new ort.Tensor(type, data, shape), bundle.flow_lm_state_manifest);
+  await feedMain(E, E.voice, prompt);
+  onProgress?.(1);
+  return E;
+}
 
-  const manifest = JSON.parse(new TextDecoder().decode(file['manifest.json']));
-  const replace = { ...manifest.replace_characters, '–': ',' };  // en dash: added by Kyutai since the export
-  const tok = new Unigram(JSON.parse(new TextDecoder().decode(file['tokenizer.json'])));
-  const e16 = file['text_embeddings.f16'];
-  const table = new Uint16Array(e16.buffer, e16.byteOffset, e16.byteLength / 2);
-
-  const opts = { executionProviders: ['wasm'], graphOptimizationLevel: 'all' };
-  const main = await ort.InferenceSession.create(file['flow_lm_main_int8.onnx'], opts);
-  const flow = await ort.InferenceSession.create(file['flow_lm_flow_int8.onnx'], opts);
-  const mimi = await ort.InferenceSession.create(file['mimi_decoder_int8.onnx'], opts);
-
-  // Voice state = the flow LM's key/value cache already filled with the voice sample (float16, layer by layer).
-  const voices = {};
-  for (const id of VOICES) {
-    const info = manifest.voices[id];
-    const raw = info && file[info.file];
-    if (!raw) continue;
-    const u16 = new Uint16Array(raw.buffer, raw.byteOffset, raw.byteLength / 2);
-    const feeds = {};
-    let p = 0;
-    manifest.flow_layers.forEach((layer, i) => {
-      const off = info.offsets[i];
-      const n = 2 * off * layer.heads * layer.head_dim;
-      feeds[`cache_${i}`] = new ort.Tensor('float32', halfToFloat(u16, p, n), [2, 1, off, layer.heads, layer.head_dim]);
-      feeds[`offset_${i}`] = new ort.Tensor('int64', BigInt64Array.from([BigInt(off)]), [1]);
-      p += n;
-    });
-    voices[id] = feeds;
-  }
-  if (onProgress) onProgress(1);
-  return { ort, manifest, replace, tok, table, main, flow, mimi, voices };
+// Gives embeddings (voice or text) to the main model; its state moves on.
+async function feedMain({ ort, main, bundle }, state, embeddings) {
+  const out = await main.run({
+    sequence: new ort.Tensor('float32', new Float32Array(0), [1, 0, LATENT_DIM]),
+    text_embeddings: new ort.Tensor('float32', embeddings, [1, embeddings.length / COND_DIM, COND_DIM]),
+    ...state,
+  });
+  carry(state, out, bundle.flow_lm_state_manifest);
 }
 
 // ---------- Generating one chunk of text ----------
-async function generate(E, text, feedsVoice) {
-  const { ort, tok, table, main, flow, mimi, manifest } = E;
-  const { text: prepared, framesAfterEosGuess } = prepareText(text, E.replace);
+async function generate(E, text) {
+  const { ort, tok, main, flow, mimi, bundle } = E;
+  const { text: prepared, framesAfterEosGuess } = prepareText(text);
   const ids = tok.encode(prepared);
-  const emb = new Float32Array(ids.length * COND_DIM);
-  const t = halfTable();
-  ids.forEach((id, k) => { for (let d = 0; d < COND_DIM; d++) emb[k * COND_DIM + d] = t[table[id * COND_DIM + d]]; });
-
-  const carry = (feeds, out, names) => { for (const name of names) if (name.startsWith('out_')) feeds[name.slice(4)] = out[name]; };
-  const feeds = { ...feedsVoice };
-  const prefill = await main.run({
-    sequence: new ort.Tensor('float32', new Float32Array(0), [1, 0, LATENT_DIM]),
-    text_embeddings: new ort.Tensor('float32', emb, [1, ids.length, COND_DIM]),
-    ...feeds,
-  });
-  carry(feeds, prefill, main.outputNames);
+  const embedded = await E.text.run({ [E.text.inputNames[0]]: new ort.Tensor('int64', BigInt64Array.from(ids, BigInt), [1, ids.length]) });
+  const feeds = { ...E.voice };
+  await feedMain(E, feeds, embedded[E.text.outputNames[0]].data);
+  const [conditioning, eosLogit] = main.outputNames, [direction] = flow.outputNames, [sound] = mimi.outputNames;
 
   const noText = new ort.Tensor('float32', new Float32Array(0), [1, 0, COND_DIM]);
   const limit = Math.min(MAX_FRAMES, Math.ceil((ids.length / TOKENS_PER_SECOND + GEN_SECONDS_PADDING) * FRAME_RATE));
@@ -338,19 +378,19 @@ async function generate(E, text, feedsVoice) {
   let eosStep = null;
   for (let step = 0; step < limit; step++) {
     const out = await main.run({ sequence: latent, text_embeddings: noText, ...feeds });
-    carry(feeds, out, main.outputNames);
-    if (eosStep === null && step >= MIN_FRAMES_BEFORE_EOS && out.eos_logit.data[0] > EOS_THRESHOLD) eosStep = step;
+    carry(feeds, out, bundle.flow_lm_state_manifest);
+    if (eosStep === null && step >= MIN_FRAMES_BEFORE_EOS && out[eosLogit].data[0] > EOS_THRESHOLD) eosStep = step;
     if (eosStep !== null && step >= eosStep + afterEos) break;
     // LSD flow head: x = noise, then x += flow(c, s, t, x) / N for each step.
     const x = noise(LATENT_DIM, std);
     for (let i = 0; i < SAMPLER_DECODE_STEPS; i++) {
       const r = await flow.run({
-        c: out.conditioning,
+        c: out[conditioning],
         s: new ort.Tensor('float32', new Float32Array([i / SAMPLER_DECODE_STEPS]), [1, 1]),
         t: new ort.Tensor('float32', new Float32Array([(i + 1) / SAMPLER_DECODE_STEPS]), [1, 1]),
         x: new ort.Tensor('float32', x, [1, LATENT_DIM]),
       });
-      const dir = r.flow_dir.data;
+      const dir = r[direction].data;
       for (let d = 0; d < LATENT_DIM; d++) x[d] += dir[d] / SAMPLER_DECODE_STEPS;
     }
     latents.push(x);
@@ -358,21 +398,15 @@ async function generate(E, text, feedsVoice) {
   }
 
   // Mimi decoder, with its streaming state reset for each chunk.
-  const state = {};
-  manifest.mimi_states.forEach((s, i) => {
-    const n = s.shape.reduce((a, b) => a * b, 1);
-    const data = s.dtype === 'bool' ? new Uint8Array(n).fill(s.key === 'first' ? 1 : 0)
-      : s.dtype === 'int64' ? new BigInt64Array(n) : new Float32Array(n);
-    state[`mimi_${i}`] = new ort.Tensor(s.dtype, data, s.shape);
-  });
+  const state = initialState((type, data, shape) => new ort.Tensor(type, data, shape), bundle.mimi_state_manifest);
   const audio = [];
   for (let k = 0; k < latents.length; k += DECODER_FRAMES_PER_CALL) {
     const group = latents.slice(k, k + DECODER_FRAMES_PER_CALL);
     const lat = new Float32Array(group.length * LATENT_DIM);
     group.forEach((g, j) => lat.set(g, j * LATENT_DIM));
     const out = await mimi.run({ latent: new ort.Tensor('float32', lat, [1, group.length, LATENT_DIM]), ...state });
-    carry(state, out, mimi.outputNames);
-    audio.push(out.audio.data);
+    carry(state, out, bundle.mimi_state_manifest);
+    audio.push(out[sound].data);
   }
   const samples = new Float32Array(audio.reduce((a, b) => a + b.length, 0));
   let p = 0;
@@ -403,14 +437,12 @@ let queue = Promise.resolve();
 // Text -> { samples: Float32Array (-1..1), rate: 24000 }. `onProgress(fraction)` during the
 // download (first call of the visit only). One call at a time; a failed load is retried on the
 // next call.
-export function speak(text, voiceId = VOICES[0], onProgress) {
+export function speak(text, onProgress) {
   const job = queue.then(async () => {
     if (!engine) engine = load(onProgress).catch((err) => { engine = null; throw err; });
     const E = await engine;
-    const voice = E.voices[voiceId];
-    if (!voice) throw new Error(`Unknown voice: ${voiceId}`);
     const parts = [];
-    for (const chunk of chunks(text, E.tok, E.replace)) parts.push(await untilEndOfSpeech(() => generate(E, chunk, voice)));
+    for (const chunk of chunks(text, E.tok)) parts.push(await untilEndOfSpeech(() => generate(E, chunk)));
     const samples = new Float32Array(parts.reduce((a, b) => a + b.length, 0));
     let p = 0;
     for (const s of parts) { for (let i = 0; i < s.length; i++) samples[p + i] = Math.max(-1, Math.min(1, s[i])); p += s.length; }
