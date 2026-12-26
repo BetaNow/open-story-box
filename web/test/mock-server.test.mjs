@@ -37,9 +37,14 @@ test('mock settings: defaults, partial updates that keep the other keys', { time
   assert.equal((await (await put(url, '{"volumeReversed":true}')).json()).volumeReversed, true);
 }));
 
+test('mock settings: a long name is cut between two characters, like the box', { timeout: 10000 }, () => withServer([], async (url) => {
+  const name = (await (await put(url, JSON.stringify({ name: `  ${'a'.repeat(39)}é` }))).json()).name;  // check-release: allow
+  assert.equal(name, 'a'.repeat(39));
+}));
+
 test('mock settings: wrong type or empty object -> 400, nothing changes', { timeout: 10000 }, () => withServer([], async (url) => {
   for (const body of ['{}', '[]', 'null', 'x', '{"volumeMaxPct":"60"}', '{"volumeReversed":1}',
-    '{"model":"unicorn"}', '{"name":5}', '{"other":1}', `{"name":"${'a'.repeat(41)}"}`,
+    '{"model":"unicorn"}', '{"name":5}', '{"other":1}',
     '{"name":"Sam","volumeMaxPct":1.5}']) {
     const res = await put(url, body);
     assert.equal(res.status, 400, body);
