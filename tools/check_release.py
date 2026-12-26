@@ -26,8 +26,8 @@ LAN = re.compile(r"\b(?:192\.168|10\.\d{1,3})\.\d{1,3}\.\d{1,3}\b")
 HOME = re.compile(r"(?:/Users/|/home/|[A-Z]:\\Users\\)(?!(?:runner|brnomac003)\b)[\w.-]+")
 FORBIDDEN = re.compile(r"(?:\.pyc|\.DS_Store|(?:^|/)(?:prenom|child_name)\.txt)$|(?:^|/)(?:ref|perso|personal|my-box)/")
 
-# Third-party text we do not rewrite.
-VENDORED = re.compile(r"^(?:firmware/lib/WebServer/|LICENSES?(?:/|$)|tools/fonts/)")
+# Third-party text we do not rewrite, and the word lists of this very check.
+VENDORED = re.compile(r"^(?:firmware/lib/WebServer/|LICENSES?(?:/|$)|tools/fonts/|tools/(?:test_)?check_release\.py$)")
 
 # One of these is enough.
 FRENCH_STRONG = set("""
@@ -52,7 +52,11 @@ def fold(text):
     return "".join(c for c in unicodedata.normalize("NFD", text.lower()) if not unicodedata.combining(c))
 
 
+URL = re.compile(r"https?://\S+")
+
+
 def looks_french(line):
+    line = URL.sub(" ", line)  # the pages of French shops
     words = set(WORD.findall(fold(CAMEL.sub(" ", line))))
     return bool(words & FRENCH_STRONG) or len(words & FRENCH_WEAK) >= 2
 

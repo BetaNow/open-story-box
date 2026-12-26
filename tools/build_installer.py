@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Puts the web installer together: page, manifests, programs and checksums.
+"""Puts the web installer together: page, manifests, programs, checksums, and the parents' notice.
 
     pio run -d firmware -e cardputer && pio run -d tools/wiring-test
     python3 tools/build_installer.py --out dist
@@ -69,6 +69,7 @@ def main(argv=None):
             "builds": [{"chipFamily": "ESP32-S3", "parts": [{"path": program, "offset": 0}]}],
         }, indent=2).encode() + b"\n"
     files["index.html"] = read(os.path.join(ROOT, "installer", "index.html")).replace(b"%VERSION%", v.encode())
+    files["parents-notice.html"] = read(os.path.join(ROOT, "docs", "parents-notice.html"))
     files["SHA256SUMS.txt"] = "".join(f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, data in sorted(programs.items())).encode()
 
     os.makedirs(args.out, exist_ok=True)

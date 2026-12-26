@@ -114,24 +114,25 @@ def build():
     y = grove[wires["MIDDLE"][1]]
     wire(GREEN, (right, y), (975, y), (975, 650), (1096, 650))
 
-    # --- Volume knob: lug 3 through the resistor, lug 2 = signal, lug 1 = ground
+    # --- Volume knob, as on the first box: 5 V on lug 1 through the resistor, so that clockwise is louder with
+    # POT_REVERSED = true (pins.h)
     box(1080, 770, 120, 130, "#E9E4F5", 14)
     text(1188, 822, "Knob", 17, "end", 700)
     text(1188, 843, "10 kΩ", 15, "end")
     text(1188, 863, "linear", 15, "end")
-    lugs = {3: 795, 2: 835, 1: 875}
+    lugs = {1: 795, 2: 835, 3: 875}
     for lug, y in lugs.items():
         text(1096, y + 6, lug, 17, "start", 700)
-    wire(RED, (right, grove["5V"]), (945, grove["5V"]), (945, lugs[3]), (1080, lugs[3]))
-    out.append(f'<rect x="968" y="{lugs[3] - 13}" width="76" height="26" rx="5" fill="#F6E3B4" stroke="{BLACK}" stroke-width="1.5"/>')
-    text(1006, lugs[3] + 6, "6.8 kΩ", 16, "middle", 700)
+    wire(RED, (right, grove["5V"]), (945, grove["5V"]), (945, lugs[1]), (1080, lugs[1]))
+    out.append(f'<rect x="968" y="{lugs[1] - 13}" width="76" height="26" rx="5" fill="#F6E3B4" stroke="{BLACK}" stroke-width="1.5"/>')
+    text(1006, lugs[1] + 6, "6.8 kΩ", 16, "middle", 700)
     y = grove[wires["KNOB"][1]]
     wire(GREEN, (right, y), (915, y), (915, lugs[2]), (1080, lugs[2]))
 
     # --- Common ground
-    wire(BLACK, (right, grove["GND"]), (880, grove["GND"]), (880, lugs[1]), (1080, lugs[1]))
-    wire(BLACK, (1050, lugs[1]), (1050, 945), (1245, 945), (1245, row[12]), (1184, row[12]))
-    dot(1050, lugs[1])
+    wire(BLACK, (right, grove["GND"]), (880, grove["GND"]), (880, lugs[3]), (1080, lugs[3]))
+    wire(BLACK, (1050, lugs[3]), (1050, 945), (1245, 945), (1245, row[12]), (1184, row[12]))
+    dot(1050, lugs[3])
     for y in (530, 650):
         wire(BLACK, (1184, y), (1245, y))
         dot(1245, y)

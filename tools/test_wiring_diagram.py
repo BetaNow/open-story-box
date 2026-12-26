@@ -69,5 +69,13 @@ class WiringTest(unittest.TestCase):
             self.assertRegex(guide, re.compile(pattern, re.M), f"{name} must be on {place}")
 
 
+    def test_the_knob_turns_the_right_way(self):
+        """Clockwise is louder: 5 V on lug 1 goes with POT_REVERSED = true, on lug 3 with false."""
+        reversed_ = "POT_REVERSED = true" in diagram.firmware_pins()
+        with open(os.path.join(HERE, "..", "docs", "03-wiring.md"), encoding="utf-8") as f:
+            five_volts = re.search(r"^\| \w+ lug \((\d)\) \| the 6\.8 kΩ resistor", f.read(), re.M).group(1)
+        self.assertEqual(five_volts, "1" if reversed_ else "3")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -92,6 +92,10 @@ class BuildInstallerTest(unittest.TestCase):
         self.assertEqual(page.count('slot="unsupported"'), 2)
         self.assertEqual(page.count('slot="not-allowed"'), 2)
 
+    def test_the_parents_notice_can_be_read_and_printed_online(self):
+        self.build()
+        self.assertIn("Press ● once, then hold ● for 5 seconds", self.read("parents-notice.html"))
+
     def test_missing_program_is_an_error(self):
         os.remove(os.path.join(self.dir.name, "firmware", "firmware.bin"))
         self.assertIn("pio run", self.build(expected=1).stderr)

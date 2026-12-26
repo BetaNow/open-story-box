@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 970" font-family="Helvetica, Arial, sans-serif">
+<title>Wiring of the Open Story Box</title>
+<desc>The 2 inch screen goes to the EXT port of the Cardputer Adv. The left and right buttons go to EXT, the middle button and the volume knob to the Grove port. All of them share the ground.</desc>
+<rect width="1280" height="970" fill="#FFFFFF"/>
+<rect x="440" y="130" width="380" height="660" rx="18" fill="#F1F3F5" stroke="#9AA0A6" stroke-width="1.5"/>
+<text x="630" y="163" font-size="19" text-anchor="middle" font-weight="700" fill="#222222">Cardputer Adv: EXT port</text>
+<rect x="470" y="172" width="155" height="36" rx="6" fill="#FFFFFF" stroke="#C5CAD0"/>
+<text x="484" y="196" font-size="17" text-anchor="start" font-weight="700" fill="#222222">1</text>
+<text x="614" y="196" font-size="17" text-anchor="end" font-weight="400" fill="#222222">G3</text>
+<rect x="635" y="172" width="155" height="36" rx="6" fill="#E3E5E8" stroke="#C5CAD0"/>
+<text x="776" y="196" font-size="17" text-anchor="end" font-weight="700" fill="#7A8087">2</text>
+<text x="647" y="196" font-size="15" text-anchor="start" font-weight="400" fill="#7A8087">5V IN: empty</text>
+<rect x="470" y="218" width="155" height="36" rx="6" fill="#FFFFFF" stroke="#C5CAD0"/>
+<text x="484" y="242" font-size="17" text-anchor="start" font-weight="700" fill="#222222">3</text>
+<text x="614" y="242" font-size="17" text-anchor="end" font-weight="400" fill="#222222">G4</text>
+<rect x="635" y="218" width="155" height="36" rx="6" fill="#FFFFFF" stroke="#C5CAD0"/>
+<text x="776" y="242" font-size="17" text-anchor="end" font-weight="700" fill="#222222">4</text>
+<text x="647" y="242" font-size="17" text-anchor="start" font-weight="400" fill="#222222">GND</text>
+<rect x="470" y="264" width="155" height="36" rx="6" fill="#FFFFFF" stroke="#C5CAD0"/>
+<text x="484" y="288" font-size="17" text-anchor="start" font-weight="700" fill="#222222">5</text>
+<text x="614" y="288" font-size="17" text-anchor="end" font-weight="400" fill="#222222">G6</text>
+<rect x="635" y="264" width="155" height="36" rx="6" fill="#FFFFFF" stroke="#C5CAD0"/>
+<text x="776" y="288" font-size="17" text-anchor="end" font-weight="700" fill="#222222">6</text>
+<text x="647" y="288" font-size="17" text-anchor="start" font-weight="400" fill="#222222">5V OUT</text>
+<rect x="470" y="310" width="155" height="36" rx="6" fill="#FFFFFF" stroke="#C5CAD0"/>
+<text x="484" y="334" font-size="17" text-anchor="start" font-weight="700" fill="#222222">7</text>
+<text x="614" y="334" font-size="17" text-anchor="end" font-weight="400" fill="#222222">G40</text>
+<rect x="635" y="310" width="155" height="36" rx="6" fill="#E3E5E8" stroke="#C5CAD0"/>
+<text x="776" y="334" font-size="17" text-anchor="end" font-weight="700" fill="#7A8087">8</text>
+<text x="647" y="334" font-size="15" text-anchor="start" font-weight="400" fill="#7A8087">SDA: empty</text>
+<rect x="470" y="356" width="155" height="36" rx="6" fill="#FFFFFF" stroke="#C5CAD0"/>
+<text x="484" y="380" font-size="17" text-anchor="start" font-weight="700" fill="#222222">9</text>
+<text x="614" y="380" font-size="17" text-anchor="end" font-weight="400" fill="#222222">G14</text>
+<rect x="635" y="356" width="155" height="36" rx="6" fill="#E3E5E8" stroke="#C5CAD0"/>
+<text x="776" y="380" font-size="17" text-anchor="end" font-weight="700" fill="#7A8087">10</text>
+<text x="647" y="380" font-size="15" text-anchor="start" font-weight="400" fill="#7A8087">SCL: empty</text>
+<rect x="470" y="402" width="155" height="36" rx="6" fill="#E3E5E8" stroke="#C5CAD0"/>
+<text x="484" y="426" font-size="17" text-anchor="start" font-weight="700" fill="#7A8087">11</text>
+<text x="614" y="426" font-size="15" text-anchor="end" font-weight="400" fill="#7A8087">leave empty</text>
+<rect x="635" y="402" width="155" height="36" rx="6" fill="#FFFFFF" stroke="#C5CAD0"/>
+<text x="776" y="426" font-size="17" text-anchor="end" font-weight="700" fill="#222222">12</text>
+<text x="647" y="426" font-size="17" text-anchor="start" font-weight="400" fill="#222222">G13</text>
+<rect x="470" y="448" width="155" height="36" rx="6" fill="#FFFFFF" stroke="#C5CAD0"/>
+<text x="484" y="472" font-size="17" text-anchor="start" font-weight="700" fill="#222222">13</text>
+<text x="614" y="472" font-size="17" text-anchor="end" font-weight="400" fill="#222222">G5</text>
+<rect x="635" y="448" width="155" height="36" rx="6" fill="#FFFFFF" stroke="#C5CAD0"/>
+<text x="776" y="472" font-size="17" text-anchor="end" font-weight="700" fill="#222222">14</text>
+<text x="647" y="472" font-size="17" text-anchor="start" font-weight="400" fill="#222222">G15</text>
+<text x="630" y="565" font-size="19" text-anchor="middle" font-weight="700" fill="#222222">Grove port</text>
+<rect x="635" y="583" width="155" height="34" rx="6" fill="#FFFFFF" stroke="#C5CAD0"/>
+<text x="777" y="606" font-size="17" text-anchor="end" font-weight="400" fill="#222222">G1</text>
+<rect x="635" y="627" width="155" height="34" rx="6" fill="#FFFFFF" stroke="#C5CAD0"/>
+<text x="777" y="650" font-size="17" text-anchor="end" font-weight="400" fill="#222222">5V</text>
+<rect x="635" y="671" width="155" height="34" rx="6" fill="#FFFFFF" stroke="#C5CAD0"/>
+<text x="777" y="694" font-size="17" text-anchor="end" font-weight="400" fill="#222222">G2</text>
+<rect x="635" y="715" width="155" height="34" rx="6" fill="#FFFFFF" stroke="#C5CAD0"/>
+<text x="777" y="738" font-size="17" text-anchor="end" font-weight="400" fill="#222222">GND</text>
+<rect x="40" y="60" width="230" height="470" rx="18" fill="#E8F0FA" stroke="#9AA0A6" stroke-width="1.5"/>
+<text x="62" y="505" font-size="19" text-anchor="start" font-weight="700" fill="#222222">2″ screen (DFR0664)</text>
+<text x="255" y="98" font-size="17" text-anchor="end" font-weight="700" fill="#222222">VCC</text>
+<text x="255" y="132" font-size="17" text-anchor="end" font-weight="700" fill="#222222">GND</text>
+<polyline points="270,92 860,92 860,282 790,282" fill="none" stroke="#D0342C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="270,126 835,126 835,236 790,236" fill="none" stroke="#222222" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="255" y="196" font-size="17" text-anchor="end" font-weight="700" fill="#222222">RES</text>
+<polyline points="270,190 470,190" fill="none" stroke="#2B6CB0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="255" y="242" font-size="17" text-anchor="end" font-weight="700" fill="#222222">BLK</text>
+<polyline points="270,236 470,236" fill="none" stroke="#2B6CB0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="255" y="288" font-size="17" text-anchor="end" font-weight="700" fill="#222222">DC</text>
+<polyline points="270,282 470,282" fill="none" stroke="#2B6CB0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="255" y="334" font-size="17" text-anchor="end" font-weight="700" fill="#222222">SCLK</text>
+<polyline points="270,328 470,328" fill="none" stroke="#2B6CB0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="255" y="380" font-size="17" text-anchor="end" font-weight="700" fill="#222222">MOSI</text>
+<polyline points="270,374 470,374" fill="none" stroke="#2B6CB0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="255" y="472" font-size="17" text-anchor="end" font-weight="700" fill="#222222">CS</text>
+<polyline points="270,466 470,466" fill="none" stroke="#2B6CB0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1140" cy="420" r="44" fill="#FFF3D6" stroke="#9AA0A6" stroke-width="1.5"/>
+<text x="1140" y="422" font-size="22" text-anchor="middle" font-weight="700" fill="#222222">▶</text>
+<text x="1140" y="442" font-size="15" text-anchor="middle" font-weight="400" fill="#222222">Right</text>
+<circle cx="1140" cy="530" r="44" fill="#FFF3D6" stroke="#9AA0A6" stroke-width="1.5"/>
+<text x="1140" y="532" font-size="22" text-anchor="middle" font-weight="700" fill="#222222">◀</text>
+<text x="1140" y="552" font-size="15" text-anchor="middle" font-weight="400" fill="#222222">Left</text>
+<circle cx="1140" cy="650" r="44" fill="#FFF3D6" stroke="#9AA0A6" stroke-width="1.5"/>
+<text x="1140" y="652" font-size="22" text-anchor="middle" font-weight="700" fill="#222222">●</text>
+<text x="1140" y="672" font-size="15" text-anchor="middle" font-weight="400" fill="#222222">Middle</text>
+<polyline points="790,420 1096,420" fill="none" stroke="#C05A00" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="790,466 890,466 890,530 1096,530" fill="none" stroke="#C05A00" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="790,600 975,600 975,650 1096,650" fill="none" stroke="#2F855A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1080" y="770" width="120" height="130" rx="14" fill="#E9E4F5" stroke="#9AA0A6" stroke-width="1.5"/>
+<text x="1188" y="822" font-size="17" text-anchor="end" font-weight="700" fill="#222222">Knob</text>
+<text x="1188" y="843" font-size="15" text-anchor="end" font-weight="400" fill="#222222">10 kΩ</text>
+<text x="1188" y="863" font-size="15" text-anchor="end" font-weight="400" fill="#222222">linear</text>
+<text x="1096" y="801" font-size="17" text-anchor="start" font-weight="700" fill="#222222">1</text>
+<text x="1096" y="841" font-size="17" text-anchor="start" font-weight="700" fill="#222222">2</text>
+<text x="1096" y="881" font-size="17" text-anchor="start" font-weight="700" fill="#222222">3</text>
+<polyline points="790,644 945,644 945,795 1080,795" fill="none" stroke="#D0342C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="968" y="782" width="76" height="26" rx="5" fill="#F6E3B4" stroke="#222222" stroke-width="1.5"/>
+<text x="1006" y="801" font-size="16" text-anchor="middle" font-weight="700" fill="#222222">6.8 kΩ</text>
+<polyline points="790,688 915,688 915,835 1080,835" fill="none" stroke="#2F855A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="790,732 880,732 880,875 1080,875" fill="none" stroke="#222222" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1050,875 1050,945 1245,945 1245,420 1184,420" fill="none" stroke="#222222" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1050" cy="875" r="6" fill="#222222"/>
+<polyline points="1184,530 1245,530" fill="none" stroke="#222222" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1245" cy="530" r="6" fill="#222222"/>
+<polyline points="1184,650 1245,650" fill="none" stroke="#222222" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1245" cy="650" r="6" fill="#222222"/>
+<polyline points="48,620 98,620" fill="none" stroke="#D0342C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="112" y="626" font-size="17" text-anchor="start" font-weight="400" fill="#222222">5 V</text>
+<polyline points="48,654 98,654" fill="none" stroke="#222222" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="112" y="660" font-size="17" text-anchor="start" font-weight="400" fill="#222222">Ground (GND)</text>
+<polyline points="48,688 98,688" fill="none" stroke="#2B6CB0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="112" y="694" font-size="17" text-anchor="start" font-weight="400" fill="#222222">Screen signals</text>
+<polyline points="48,722 98,722" fill="none" stroke="#C05A00" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="112" y="728" font-size="17" text-anchor="start" font-weight="400" fill="#222222">Left and right buttons</text>
+<polyline points="48,756 98,756" fill="none" stroke="#2F855A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="112" y="762" font-size="17" text-anchor="start" font-weight="400" fill="#222222">Grove signals</text>
+<text x="48" y="820" font-size="15" text-anchor="start" font-weight="400" fill="#222222">The screen’s pins may be in another order</text>
+<text x="48" y="841" font-size="15" text-anchor="start" font-weight="400" fill="#222222">on your board: follow the printed names.</text>
+<text x="48" y="872" font-size="15" text-anchor="start" font-weight="400" fill="#222222">A black dot: the wires are joined.</text>
+</svg>

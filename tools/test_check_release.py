@@ -78,11 +78,11 @@ class CheckReleaseTest(unittest.TestCase):
         self.assert_reported("firmware.bin", "private word")
 
     def test_finds_lan_address(self):
-        self.put("a.md", "Open http://192.168.1.42 now\n")
+        self.put("a.md", "Open http://192.168.1.42 now\n")  # check-release: allow
         self.assert_reported("a.md:1:", "home network address")
 
     def test_finds_home_folder(self):
-        self.put("a.stl", b"\x00\x00/Users/someone/project\x00")
+        self.put("a.stl", b"\x00\x00/Users/someone/project\x00")  # check-release: allow
         self.assert_reported("a.stl", "home folder")
 
     def test_finds_french_sentence(self):
@@ -92,6 +92,11 @@ class CheckReleaseTest(unittest.TestCase):
     def test_finds_unaccented_french_identifier(self):
         self.put("a.scad", "hauteur_boite = 40;\n")
         self.assert_reported("a.scad:1:", "French")
+
+    def test_ignores_web_addresses(self):
+        self.put("a.md", "See https://example.org/les-cartes-et-la-boite.htm today\n")
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
 
     def test_line_marker_allows_french_on_purpose(self):
         self.put("a.cpp", 'check("Hélène et les garçons");  // check-release: allow\n')
