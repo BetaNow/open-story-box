@@ -68,8 +68,7 @@ bool isValidStoryId(const std::string& id) {
   return true;
 }
 
-std::string cleanTitle(const std::string& raw) {
-  const size_t kMaxBytes = 120;
+std::string cleanLine(const std::string& raw, size_t maxBytes) {
   std::string out;
   bool space = false;
   for (unsigned char ch : raw) {
@@ -85,12 +84,17 @@ std::string cleanTitle(const std::string& raw) {
     space = false;
     out += (char)ch;
   }
-  if (out.size() > kMaxBytes) {
-    size_t cut = kMaxBytes;
+  if (out.size() > maxBytes) {
+    size_t cut = maxBytes;
     while (cut > 0 && ((unsigned char)out[cut] & 0xC0) == 0x80) cut--;  // start of a character
     out.resize(cut);
     while (!out.empty() && out.back() == ' ') out.pop_back();
   }
+  return out;
+}
+
+std::string cleanTitle(const std::string& raw) {
+  std::string out = cleanLine(raw, 120);
   return out.empty() ? std::string("Untitled") : out;
 }
 

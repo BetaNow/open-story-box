@@ -37,6 +37,8 @@ class Screen {
   void updateVolume(float pos, float size, float level);
   bool showsStory() const { return story_; }
 
+  void forget();  // the next drawing covers the whole screen (after a change of colors)
+
   void showEmpty();
   void showTransfer();
   void showNoSd();

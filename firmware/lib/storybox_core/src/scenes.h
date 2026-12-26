@@ -6,12 +6,17 @@
 #include <string>
 
 #include "band.h"
+#include "theme.h"
 
 struct Rect { int x, y, w, h; };
 
 constexpr int SCREEN_W = 240, SCREEN_H = 320;
 constexpr Rect COVER = {21, 8, 198, 198};
 constexpr int COVER_RADIUS = 18;
+
+// Colors and playback marker of every screen drawn afterwards; Classic to begin with.
+void setSceneModel(Model m);
+const Theme& sceneTheme();
 
 // A story's screen.
 struct StoryView {
@@ -29,8 +34,8 @@ void drawStory(Band& b, const StoryView& v);
 // Zones to redraw when only one thing changes.
 constexpr Rect TITLE_ZONE = {20, 217, 200, 34};
 constexpr Rect STATUS_ZONE = {156, 286, 68, 22};
-int ballX(float progress);         // center of the ball, in pixels
-Rect ballZone(int fromX, int toX);  // everything the ball uncovers or covers
+int ballX(float progress);         // center of the playback marker (a ball, a planet…), in pixels
+Rect ballZone(int fromX, int toX);  // everything the marker uncovers or covers
 
 // Volume bar, over everything else. pos: 0 (outside) to 1 (in place); size: scale; level: 0..1.
 constexpr Rect VOLUME_ZONE = {0, 40, 68, 144};

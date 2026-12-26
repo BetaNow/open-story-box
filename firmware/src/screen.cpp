@@ -8,7 +8,6 @@
 #include <cover_scaler.h>
 #include <lgfx/utility/lgfx_qrcode.h>
 #include <text.h>
-#include <theme.h>
 
 #include <algorithm>
 #include <cstring>
@@ -51,7 +50,7 @@ void Screen::begin() {
   tft.init(240, 320);           // starts up at 4 MHz
   tft.setSPISpeed(10000000);    // then 10 MHz: safe with Dupont wires
   tft.setRotation(SCREEN_ROTATION);
-  tft.fillScreen(C_GREEN);
+  tft.fillScreen(C_BLACK);      // the model, and so its color, is known once the card has been read
   on();
 }
 
@@ -85,12 +84,16 @@ void Screen::render(const Rect& r, const Scene& scene) {
   }
 }
 
-void Screen::showScene(const Scene& scene) {
+void Screen::forget() {
   story_ = false;
   hold_ = -1;
   tileId_.clear();
   volumeBox_ = {0, 0, 0, 0};
   volumePos_ = 0;
+}
+
+void Screen::showScene(const Scene& scene) {
+  forget();
   render({0, 0, SCREEN_W, SCREEN_H}, scene);
 }
 
@@ -121,7 +124,7 @@ bool Screen::drawCoverFile(const Tile& t) {
       if (scaler.feed(row, b.row(COVER.y + y + n))) n++;
     }
     if (!ok) break;
-    b.outsideRoundRect(COVER.x, COVER.y, COVER.w, COVER.h, COVER_RADIUS, C_GREEN);
+    b.outsideRoundRect(COVER.x, COVER.y, COVER.w, COVER.h, COVER_RADIUS, sceneTheme().background);
     keepUnderVolume(b);
     push(b);
     y += rows;
@@ -154,7 +157,7 @@ void Screen::showStory(const Tile& t, int index, int count, int batteryPct, bool
   view_.battery = batteryPct;
   view_.wifiOpen = wifiOpen;
   Scene scene = [this](Band& b) { drawStory(b, view_); };
-  if (!story_) {  // the green around the cover
+  if (!story_) {  // the background around the cover
     render({0, 0, SCREEN_W, COVER.y}, scene);
     render({0, COVER.y, COVER.x, COVER.h}, scene);
     render({COVER.x + COVER.w, COVER.y, SCREEN_W - COVER.x - COVER.w, COVER.h}, scene);
@@ -186,7 +189,7 @@ void Screen::updateVolume(float pos, float size, float level) {
   }
   if (box.w <= 0) return;
   render(box, [&](Band& b) {
-    b.fill(C_GREEN);
+    b.fill(sceneTheme().background);
     int x0 = std::max(b.x(), COVER.x), n = b.x() + b.w() - x0;
     for (int y = b.y(); n > 0 && y < b.y() + b.h(); y++)
       memcpy(b.row(y) + (x0 - b.x()), under + (y - VOLUME_ZONE.y) * UNDER_W + (x0 - COVER.x), n * sizeof(uint16_t));

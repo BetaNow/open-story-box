@@ -86,9 +86,20 @@ void test_reversed_spike_at_silence_stays_silent() {
   for (int i = 0; i < 100; i++) { uint8_t o = v.update(i % 5 == 0 ? 4095 : 3900); if (o > loudest) loudest = o; }
   TEST_ASSERT_EQUAL_UINT8(0, loudest);
 }
+// The "reverse the volume knob" setting, changed from the page while the box is on.
+void test_reversing_swaps_the_ends() {
+  VolumeMapper v(60);
+  TEST_ASSERT_EQUAL_UINT8(153, settle(v, VolumeMapper::RAW_MAX));
+  v.setReversed(true);
+  TEST_ASSERT_EQUAL_UINT8(0, settle(v, VolumeMapper::RAW_MAX));
+  TEST_ASSERT_EQUAL_UINT8(153, settle(v, VolumeMapper::RAW_MIN));
+  v.setReversed(false);
+  TEST_ASSERT_EQUAL_UINT8(0, settle(v, VolumeMapper::RAW_MIN));
+}
 
 int main() {
   UNITY_BEGIN();
+  RUN_TEST(test_reversing_swaps_the_ends);
   RUN_TEST(test_reversed_ends);
   RUN_TEST(test_reversed_quarter);
   RUN_TEST(test_reversed_unplugged_is_still_safe);

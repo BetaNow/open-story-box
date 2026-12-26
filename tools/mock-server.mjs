@@ -45,7 +45,7 @@ const SETTING_CHECKS = {
   volumeMaxPct: (v) => Number.isInteger(v),
   volumeReversed: (v) => typeof v === 'boolean',
   model: (v) => ['classic', 'rugby', 'football', 'space'].includes(v),
-  name: (v) => typeof v === 'string' && Buffer.byteLength(v) <= 40,
+  name: (v) => typeof v === 'string',
 };
 
 function newId() {
@@ -54,12 +54,13 @@ function newId() {
   return id;
 }
 
-function cleanTitle(raw) {
-  let t = String(raw ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+// Like the box: control characters and repeated spaces removed, cut between two characters.
+function cleanLine(raw, maxBytes) {
+  const t = String(raw ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
   const bytes = new TextEncoder().encode(t);
-  if (bytes.length > 120) t = new TextDecoder().decode(bytes.slice(0, 120)).replace(/\ufffd+$/, '').trim();
-  return t || 'Untitled';
+  return bytes.length <= maxBytes ? t : new TextDecoder().decode(bytes.slice(0, maxBytes)).replace(/\ufffd+$/, '').trim();
 }
+const cleanTitle = (raw) => cleanLine(raw, 120) || 'Untitled';
 
 function addStory(title, files) {
   const id = newId();
@@ -179,11 +180,11 @@ async function handle(req, res) {
   }
   if (p === '/api/stories' && req.method === 'POST') {
     await sleep(UPLOAD_DELAY_MS);
-    if (NO_SD) { await readBody(req); return fail(res, 503, 'SD card not found'); }
-    if (FULL) { await readBody(req); return fail(res, 507, 'Card full'); }
+    if (NO_SD) { await readBody(req); return fail(res, 503, 'SD card not found in the box'); }
+    if (FULL) { await readBody(req); return fail(res, 507, 'The card is full'); }
     const form = await readForm(req);
     const audio = await fileField(form, 'audio');
-    if (!audio) return fail(res, 400, 'Missing audio file');
+    if (!audio) return fail(res, 400, 'The audio file is missing');
     const id = addStory(form.get('title'), {
       audio, announcement: await fileField(form, 'announcement'), cover: await fileField(form, 'cover'),
     });
@@ -191,15 +192,15 @@ async function handle(req, res) {
   }
   if (p === '/api/stories/raw' && req.method === 'POST') {
     const body = await readBody(req);
-    if (NO_SD) return fail(res, 503, 'SD card not found');
-    if (FULL) return fail(res, 507, 'Card full');
+    if (NO_SD) return fail(res, 503, 'SD card not found in the box');
+    if (FULL) return fail(res, 507, 'The card is full');
     const cut = body.indexOf(10);
     let h;
     try { h = JSON.parse(body.subarray(0, cut).toString('utf8')); } catch { h = null; }
     const sizes = h ? [h.audio, h.announcement, h.cover] : [];
     const right = typeof h?.title === 'string' && sizes.every((n) => Number.isInteger(n) && n >= 0) && h.audio > 0 &&
       sizes[0] + sizes[1] + sizes[2] === body.length - cut - 1 && (!h.cover || h.cover === COVER_BYTES);
-    if (!right) return fail(res, 400, 'Upload unreadable');
+    if (!right) return fail(res, 400, 'The upload couldn’t be read');
     const a = cut + 1, b = a + h.audio, c = b + h.announcement;
     return send(res, 200, { id: addStory(h.title, {
       audio: body.subarray(a, b), announcement: h.announcement ? body.subarray(b, c) : null, cover: h.cover ? body.subarray(c) : null,
@@ -222,7 +223,7 @@ async function handle(req, res) {
     }
     if (m[2] === 'cover' && req.method === 'POST') {
       await sleep(UPLOAD_DELAY_MS);
-      if (FULL) { await readBody(req); return fail(res, 507, 'Card full'); }
+      if (FULL) { await readBody(req); return fail(res, 507, 'The card is full'); }
       // Like the box: exactly 240 × 240 RGB565 pixels, else refused and the old one stays.
       const cover = await fileField(await readForm(req), 'cover');
       if (!cover || cover.length !== COVER_BYTES) return fail(res, 400, 'Invalid cover');
@@ -236,16 +237,16 @@ async function handle(req, res) {
     }
     if (m[2] === 'announcement' && req.method === 'POST') {
       await sleep(UPLOAD_DELAY_MS);
-      if (FULL) { await readBody(req); return fail(res, 507, 'Card full'); }
+      if (FULL) { await readBody(req); return fail(res, 507, 'The card is full'); }
       const wav = await fileField(await readForm(req), 'announcement');
-      if (!wav) return fail(res, 400, 'Missing announcement file');
+      if (!wav) return fail(res, 400, 'The announcement file is missing');
       writeFileSync(join(storyDir(id), 'announcement.wav'), wav);
       story.hasAnnouncement = true;
       return send(res, 200, { ok: true });
     }
     if (m[2] === 'title' && req.method === 'POST') {
       const body = await readJson(req);
-      if (!body || typeof body.title !== 'string') return fail(res, 400, 'Missing title');
+      if (!body || typeof body.title !== 'string') return fail(res, 400, 'Title missing');
       story.title = cleanTitle(body.title);
       return send(res, 200, { ok: true });
     }
@@ -260,7 +261,7 @@ async function handle(req, res) {
     const wanted = await readJson(req);
     const ok = Array.isArray(wanted) && wanted.length === state.order.length &&
       new Set(wanted).size === wanted.length && wanted.every((id) => state.stories.has(id));
-    if (!ok) return fail(res, 400, 'Invalid order: the list changed, reload the page');
+    if (!ok) return fail(res, 400, 'The list has changed. Reload the page.');
     state.order = wanted;
     return send(res, 200, { ok: true });
   }
@@ -272,6 +273,7 @@ async function handle(req, res) {
       ? Object.keys(body).filter((k) => k in state.settings) : [];
     if (!keys.length || !keys.every((k) => SETTING_CHECKS[k](body[k]))) return fail(res, 400, 'Invalid setting');
     for (const k of keys) state.settings[k] = body[k];
+    if (keys.includes('name')) state.settings.name = cleanLine(body.name, 40);
     state.settings.volumeMaxPct = Math.min(100, Math.max(10, state.settings.volumeMaxPct));
     return send(res, 200, state.settings);
   }

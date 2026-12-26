@@ -4,7 +4,6 @@
 #include <scenes.h>
 #include <screen_text.h>
 #include <text.h>
-#include <theme.h>
 
 #include <cstdio>
 #include <functional>
@@ -36,6 +35,9 @@ static QrBits qr(const char* text, int version) {
 }
 
 int main(int argc, char** argv) {
+  Model model = Model::Classic;
+  if (argc > 2 && !modelFromId(argv[2], model)) return fprintf(stderr, "unknown model: %s\n", argv[2]), 1;
+  setSceneModel(model);
   StoryView v;
   v.title = cleanText("Goldilocks");
   v.coverColor = 0xFFE0;

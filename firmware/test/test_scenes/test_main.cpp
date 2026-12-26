@@ -9,7 +9,9 @@
 #include <functional>
 #include <vector>
 
-void setUp() {}
+constexpr Model MODELS[] = {Model::Classic, Model::Rugby, Model::Football, Model::Space};
+
+void setUp() { setSceneModel(Model::Classic); }
 void tearDown() {}
 
 using Scene = std::function<void(Band&)>;
@@ -86,11 +88,24 @@ void test_same_pixels_in_a_small_window() {
 }
 void test_story_colors_and_places() {
   auto px = render(allScenes()[0], H);
-  TEST_ASSERT_EQUAL_HEX16(C_GREEN, px[0]);
-  TEST_ASSERT_EQUAL_HEX16(C_GREEN, px[8 * W + 4]);
-  TEST_ASSERT_EQUAL_HEX16(C_CARD, px[220 * W + 120]);
-  TEST_ASSERT_EQUAL_HEX16(C_GREEN, px[214 * W + 8]);  // rounded corner of the card
-  TEST_ASSERT_EQUAL_HEX16(0x01E0, C_GREEN);           // #003F02, the green of the box
+  uint16_t background = themeFor(Model::Classic).background;
+  TEST_ASSERT_EQUAL_HEX16(background, px[0]);
+  TEST_ASSERT_EQUAL_HEX16(background, px[8 * W + 4]);
+  TEST_ASSERT_EQUAL_HEX16(themeFor(Model::Classic).card, px[220 * W + 120]);
+  TEST_ASSERT_EQUAL_HEX16(background, px[214 * W + 8]);  // rounded corner of the card
+}
+// Each model paints the screen the color of its shell, on every screen.
+void test_every_model_has_its_background() {
+  const uint16_t expected[] = {rgb565({0x2C, 0x2F, 0x34}), rgb565({0x00, 0x3F, 0x02}), rgb565({0x16, 0x4A, 0x10}),
+                               rgb565({0x12, 0x1A, 0x42})};
+  auto scenes = allScenes();
+  scenes.resize(scenes.size() - 2);  // the volume bar alone has no background
+  for (int i = 0; i < 4; i++) {
+    setSceneModel(MODELS[i]);
+    TEST_ASSERT_EQUAL_HEX16(expected[i], themeFor(MODELS[i]).background);
+    TEST_ASSERT_EQUAL_HEX16(expected[i], sceneTheme().background);
+    for (const Scene& s : scenes) TEST_ASSERT_EQUAL_HEX16(expected[i], render(s, H)[0]);
+  }
 }
 // Contrast between two screen colors (WCAG formula).
 static float light(uint16_t c) {
@@ -101,10 +116,23 @@ static float contrast(uint16_t a, uint16_t b) {
   float x = light(a), y = light(b);
   return (std::max(x, y) + .05f) / (std::min(x, y) + .05f);
 }
-// WiFi ring and steps: the empty part shows on the green, and the filled part stands out from it.
+// WiFi ring and steps: the empty part shows on the background, and the filled part stands out from it.
 void test_empty_parts_stand_out() {
-  TEST_ASSERT_TRUE(contrast(C_GREEN_EMPTY, C_GREEN) > 1.6f);
-  TEST_ASSERT_TRUE(contrast(C_CARD, C_GREEN_EMPTY) > 3);
+  for (Model m : MODELS) {
+    const Theme& t = themeFor(m);
+    TEST_ASSERT_TRUE_MESSAGE(contrast(t.backgroundEmpty, t.background) > 1.6f, modelId(m));
+    TEST_ASSERT_TRUE_MESSAGE(contrast(t.card, t.backgroundEmpty) > 3, modelId(m));
+  }
+}
+// Text on the card: 4.5 is the usual minimum for small text.
+void test_text_is_readable_on_every_model() {
+  for (Model m : MODELS) {
+    const Theme& t = themeFor(m);
+    TEST_ASSERT_TRUE_MESSAGE(contrast(t.ink, t.card) > 7, modelId(m));
+    TEST_ASSERT_TRUE_MESSAGE(contrast(t.inkSoft, t.card) > 4.5f, modelId(m));
+    TEST_ASSERT_TRUE_MESSAGE(contrast(t.fill, t.track) > 3, modelId(m));
+    TEST_ASSERT_TRUE_MESSAGE(contrast(t.hudInk, t.card) > 7, modelId(m));
+  }
 }
 // No posts at the ends of the bar: it goes up to the right margin.
 void test_bar_reaches_the_right_margin_without_posts() {
@@ -112,9 +140,9 @@ void test_bar_reaches_the_right_margin_without_posts() {
   v.progress = 0;
   auto px = render([&](Band& b) { drawStory(b, v); }, H);
   for (int y = 254; y < 262; y++)
-    for (int x = 90; x < 232; x++) TEST_ASSERT_EQUAL_HEX16(C_CARD, px[y * W + x]);
-  TEST_ASSERT_EQUAL_HEX16(C_TRACK, px[268 * W + 217]);
-  TEST_ASSERT_EQUAL_HEX16(C_CARD, px[268 * W + 221]);
+    for (int x = 90; x < 232; x++) TEST_ASSERT_EQUAL_HEX16(themeFor(Model::Classic).card, px[y * W + x]);
+  TEST_ASSERT_EQUAL_HEX16(themeFor(Model::Classic).track, px[268 * W + 217]);
+  TEST_ASSERT_EQUAL_HEX16(themeFor(Model::Classic).card, px[268 * W + 221]);
 }
 void test_ball_moves_with_progress_and_is_clamped() {
   TEST_ASSERT_EQUAL_INT(ballX(0), ballX(-3));
@@ -130,7 +158,7 @@ static void checkOnlyChangesIn(const StoryView& a, const StoryView& b, const Rec
   for (int y = 0; y < H; y++) for (int x = 0; x < W; x++)
     if (x < r.x || x >= r.x + r.w || y < r.y || y >= r.y + r.h) TEST_ASSERT_EQUAL_HEX16(pa[y * W + x], pb[y * W + x]);
 }
-void test_dirty_zones_cover_all_changes() {
+static void checkDirtyZones() {
   StoryView a = story("The three little pigs and the really big bad wolf"), b = a;
   b.progress = .55f;
   checkOnlyChangesIn(a, b, ballZone(ballX(a.progress), ballX(b.progress)));
@@ -141,6 +169,27 @@ void test_dirty_zones_cover_all_changes() {
   b.battery = 5;
   b.wifiOpen = true;
   checkOnlyChangesIn(a, b, STATUS_ZONE);
+}
+void test_dirty_zones_cover_all_changes() {  // each model has its own playback marker
+  for (Model m : MODELS) {
+    setSceneModel(m);
+    checkDirtyZones();
+  }
+}
+// The markers differ, and stay away from the bottom line of the card.
+void test_every_model_has_its_marker() {
+  std::vector<std::vector<uint16_t>> seen;
+  for (Model m : MODELS) {
+    setSceneModel(m);
+    StoryView v = story("The moon");
+    auto px = render([&](Band& b) { drawStory(b, v); }, H);
+    std::vector<uint16_t> shape;  // on the card or not: the colors alone are not enough
+    Rect r = ballZone(ballX(v.progress), ballX(v.progress));
+    for (int y = r.y; y < r.y + r.h; y++)
+      for (int x = r.x; x < r.x + r.w; x++) shape.push_back(px[y * W + x] == themeFor(m).card);
+    for (const auto& other : seen) TEST_ASSERT_FALSE_MESSAGE(shape == other, modelId(m));
+    seen.push_back(shape);
+  }
 }
 void test_volume_zone_contains_the_bar() {
   for (float pos : {0.f, .3f, .72f, 1.f}) for (float size : {.6f, 1.f, 1.04f}) {
@@ -194,8 +243,8 @@ void test_long_wifi_name_stays_in_card() {
   auto px = render([](Band& b) { drawQrStep(b, 3, ui::PAGE_TITLE, QrBits(), "story-box.local",
                                             "on WiFi “Network-MMMMMMMMMMMMMMMMMMMMMM”", ""); }, H);
   for (int y = 255; y < 280; y++) {
-    TEST_ASSERT_EQUAL_HEX16(C_CARD, px[y * W + 12]);
-    TEST_ASSERT_EQUAL_HEX16(C_CARD, px[y * W + 227]);
+    TEST_ASSERT_EQUAL_HEX16(themeFor(Model::Classic).card, px[y * W + 12]);
+    TEST_ASSERT_EQUAL_HEX16(themeFor(Model::Classic).card, px[y * W + 227]);
   }
 }
 
@@ -213,7 +262,7 @@ void test_problem_is_red_on_both_steps() {
     TEST_ASSERT_EQUAL(red, redPixels(join, 35, 75) > 50);
     TEST_ASSERT_EQUAL(red, redPixels(join, 280, 305) > 50);
     TEST_ASSERT_EQUAL(red, redPixels(choose, 35, 100) > 50);
-    for (int y = 40; y < 300; y++) TEST_ASSERT_EQUAL_HEX16(C_CARD, join[y * W + 12]);
+    for (int y = 40; y < 300; y++) TEST_ASSERT_EQUAL_HEX16(themeFor(Model::Classic).card, join[y * W + 12]);
   }
 }
 void test_problem_texts_are_not_cut() {
@@ -273,6 +322,9 @@ int main() {
   RUN_TEST(test_same_pixels_whole_or_in_bands);
   RUN_TEST(test_same_pixels_in_a_small_window);
   RUN_TEST(test_story_colors_and_places);
+  RUN_TEST(test_every_model_has_its_background);
+  RUN_TEST(test_every_model_has_its_marker);
+  RUN_TEST(test_text_is_readable_on_every_model);
   RUN_TEST(test_empty_parts_stand_out);
   RUN_TEST(test_bar_reaches_the_right_margin_without_posts);
   RUN_TEST(test_ball_moves_with_progress_and_is_clamped);

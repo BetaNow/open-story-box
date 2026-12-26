@@ -18,6 +18,7 @@ class VolumeMapper {
   // reversed: the knob is mounted the other way round.
   explicit VolumeMapper(uint8_t maxPct, bool reversed = false) : reversed_(reversed) { setMaxPct(maxPct); }
   void setMaxPct(uint8_t maxPct);
+  void setReversed(bool reversed) { reversed_ = reversed; }  // the sound then glides to its new level
   uint8_t update(int raw);  // returns the volume 0..255
   float knob() const { return knob_; }  // knob position, 0..1; -1: unplugged or not read yet
 

@@ -1,5 +1,7 @@
 #pragma once
 // Web server of the parents' page (port 80): the compressed page and the /api/... routes.
+#include <settings.h>
+
 #include <cstdint>
 #include <functional>
 #include <string>
@@ -10,7 +12,7 @@
 struct AppHooks {
   std::function<void()> transferStart;               // pause, "a grown-up is adding stories" screen
   std::function<void(int)> transferEnd;              // the card changed: number of stories
-  std::function<void(uint8_t)> settingsChanged;      // new maximum volume (%)
+  std::function<void(const Settings&)> settingsChanged;  // saved on the card: apply them
   std::function<std::vector<StoryInfo>()> stories;   // stories in memory, in order
   std::function<void(const std::string&)> forgetPosition;  // story deleted
   std::function<int()> battery;

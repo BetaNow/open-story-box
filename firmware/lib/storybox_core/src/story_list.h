@@ -29,6 +29,8 @@ bool isValidStoryId(const std::string& id);
 // Title received from the page: control characters removed, spaces collapsed, 120 bytes at most
 // (cut between two UTF-8 characters); empty: "Untitled".
 std::string cleanTitle(const std::string& raw);
+// The same cleaning with another limit, for the name of the page; may be empty.
+std::string cleanLine(const std::string& raw, size_t maxBytes);
 
 // Cover: 240 × 240 RGB565 pixels (cover.rgb).
 constexpr uint32_t COVER_BYTES = 240UL * 240UL * 2UL;

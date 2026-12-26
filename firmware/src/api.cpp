@@ -543,12 +543,12 @@ void handleGetSettings() { server.send(200, "application/json", settingsToJson(c
 void handlePutSettings() {
   if (!storageOk()) return sendError(503, "SD card not found in the box");
   Settings s = currentSettings();
-  // An unreadable body, or one without an integer, must never write a default setting.
+  // An unreadable body, or a wrong value, must never write a default setting.
   if (!settingsUpdateFromJson(server.arg("plain").c_str(), s)) return sendError(400, "Invalid setting");
   std::string json = settingsToJson(s);
   if (!writeTextAtomic(SETTINGS_PATH, json)) return sendError(500, "Couldn’t write to the card");
-  if (hooks->settingsChanged) hooks->settingsChanged(s.volumeMaxPct);
-  server.send(200, "application/json", json.c_str());
+  server.send(200, "application/json", json.c_str());  // before the hook, which may redraw the whole screen
+  if (hooks->settingsChanged) hooks->settingsChanged(s);
 }
 
 // Every request from the page counts as activity: the box does not fall asleep while it is being used.

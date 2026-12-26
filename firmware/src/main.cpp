@@ -249,6 +249,14 @@ void updateWifiGesture(uint32_t now) {
   }
 }
 
+void applySettings() {
+  volume.setMaxPct(settings.volumeMaxPct);
+  volume.setReversed(POT_REVERSED != settings.volumeReversed);
+  setSceneModel(settings.model);
+  Serial.printf("[SETTINGS] max volume %u%%, knob %s, model %s\n", settings.volumeMaxPct,
+                settings.volumeReversed ? "reversed" : "normal", modelId(settings.model));
+}
+
 void setupHooks() {
   hooks.transferStart = [] {
     netAwake();
@@ -269,10 +277,13 @@ void setupHooks() {
   };
   // During a long transfer: feed the sound only if there is room (otherwise it would wait).
   hooks.idle = audioIdleNoWait;
-  hooks.settingsChanged = [](uint8_t pct) {
-    settings.volumeMaxPct = pct;
-    volume.setMaxPct(pct);
-    Serial.printf("[SETTINGS] maximum volume %u%%\n", pct);
+  hooks.settingsChanged = [](const Settings& s) {
+    bool newModel = s.model != settings.model;
+    settings = s;
+    applySettings();
+    if (!newModel) return;
+    screen.forget();
+    if (!wifiRing) refreshScreen();  // otherwise the ring redraws itself
   };
   hooks.stories = [] { return infos; };
   hooks.forgetPosition = [](const std::string& id) {
@@ -291,12 +302,11 @@ void startWithCard(uint32_t now) {
   positions.fromJson(readText(POSITIONS_PATH, json) ? json : std::string());
   positions.markSaved(now);
   settings = readText(SETTINGS_PATH, json) ? settingsFromJson(json) : Settings();
-  volume.setMaxPct(settings.volumeMaxPct);
+  applySettings();
   int start = positions.current();  // old files: the place
   for (int i = 0; i < (int)order.size(); i++)
     if (order[i] == positions.currentId()) start = i;  // the story itself, wherever it is
-  Serial.printf("[BOOT] %u stories, last shown %d, max volume %u%%\n", (unsigned)order.size(),
-                start + 1, settings.volumeMaxPct);
+  Serial.printf("[BOOT] %u stories, last shown %d\n", (unsigned)order.size(), start + 1);
   execute(machine.begin((int)order.size(), start, now), now);
 }
 
