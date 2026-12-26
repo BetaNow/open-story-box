@@ -2,7 +2,7 @@
 
 This project follows [semantic versioning](https://semver.org). Dates are year-month-day.
 
-## 1.0.0-beta.1 (not released yet)
+## 1.0.0-beta.1 (2026-12-26)
 
 First public version. It comes from a French prototype that runs on one box. **This English version has only passed automatic tests: it has not run on a real box yet.**
 
