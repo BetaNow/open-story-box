@@ -2,7 +2,7 @@
 
 You need about €95 of parts, plus plastic to print the shell, plus tools if you do not have them.
 
-> **Safety.** This is a hobby project, not a certified toy. It has small parts and a lithium battery. An adult builds it, glues the small parts, and stays near the child who uses it.
+> **Safety.** This is a hobby project, not a certified toy. It has small parts and a lithium battery. An adult builds it, glues the small parts, and stays near the child who uses it. It is not for children under 3, nor for a child who still puts things in their mouth.
 
 Prices were read on the shops’ websites on December 26, 2026, tax included. They change: check before you order.
 
@@ -46,6 +46,8 @@ Any colors work. The first box has yellow and white BD23 buttons, but we could n
 | 2 | M2 screws, 10 mm | holding the Cardputer board |
 | 1 | 2 mm double-sided foam tape, about 70 × 25 mm | under the battery |
 | 4 | round felt or rubber pads, 10 mm wide, 2 mm thick | feet |
+| 6 | insulated female terminals, 2.8 mm | plugging the wires onto the buttons, see below |
+| | thin stranded wire, about 50 cm (0.2 to 0.3 mm², AWG 24 to 22) | the common ground |
 | | heat-shrink tubing, 3 to 6 mm | button lugs, resistor |
 | | threadlocker, epoxy glue, super glue, hot glue | see [Assemble](07-assemble.md) |
 
@@ -53,20 +55,24 @@ Any colors work. The first box has yellow and white BD23 buttons, but we could n
 
 PLA, about 250 g in all with the test pieces. This is an estimate: your slicer gives the exact figure. See [Print the shell](02-print-the-shell.md) for the colors of each model.
 
-- **Classic** prints in single colors: any printer will do.
+- **Classic** prints in single colors: any printer will do. Only its knob has a small white mark, which you can print in the same color as the rest.
 - **Rugby, Football and Space** have a drawing in a second color set into the face. You need a printer that changes filament by itself.
 
 ## Tools
 
-- A soldering iron with adjustable temperature, and solder. The iron also melts the inserts in.
+- A soldering iron with adjustable temperature and a stand, and solder. The iron also melts the inserts in.
 - A multimeter with a continuity beep.
-- A wire stripper and flush cutters.
-- A 2.5 mm hex key for the M3 screws, small screwdrivers for the rest.
-- A USB-C cable that carries data, and a computer.
-- Optional: 2.8 mm insulated female terminals and the crimping tool made for them. The first box uses them, so its buttons can be unplugged. Soldering the wires on the lugs works too.
+- A wire stripper, flush cutters, and the crimping tool made for your 2.8 mm insulated terminals.
+- A small saw for the shaft of the knob, a craft knife, and safety glasses.
+- A lighter or a heat gun for the heat-shrink tubing.
+- Small hex keys: 2.5 mm for the M3 screws, and a smaller one for the case of the Cardputer.
+- Small screwdrivers, and tape to label the wires.
+- A computer, a USB-C cable that carries data, and a microSD card reader.
 
-## Later
+**Why terminals?** The buttons go into the box from outside and their wires from inside. Once wires are soldered from one button to the next, they no longer fit. With terminals, as on the first box, you unplug, mount, and plug again. Without them, you have to solder a second time, inside the box.
 
-A pair of children’s headphones, limited to 85 dB or less. For long listening, the World Health Organization advises less than that for children: [75 dB for 40 hours a week](https://www.who.int/publications/i/item/9789241515276).
+## Headphones
+
+You need a pair to test the box before you close it. For the child, choose children’s headphones, limited to 85 dB or less. For long listening, the World Health Organization advises less than that for children: [75 dB for 40 hours a week](https://www.who.int/publications/i/item/9789241515276).
 
 Next: [Print the shell](02-print-the-shell.md)

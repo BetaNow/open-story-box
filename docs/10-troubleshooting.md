@@ -6,7 +6,7 @@ Start with the simple things: is the button under the box on **ON**? Is the batt
 
 | What you see | What to do |
 |---|---|
-| **Black screen, no sound** | Charge it for an hour with the switch on ON. Still nothing: with the box open, check that the slider really moves the small switch of the board. |
+| **Black screen, no sound** | Charge it for a few hours with the switch on ON. Still nothing: with the box open, check that the slider really moves the small switch of the board. |
 | **Black screen, but there is sound** | The `BLK`, `VCC` or `GND` wire of the screen. Install the [wiring test](05-test-the-wiring.md). |
 | **Lit but white or empty screen** | One of `SCLK`, `MOSI`, `CS`, `DC`, `RES` is loose or in the wrong hole. |
 | **It does not charge** | Slide the switch to **ON**: M5Stack’s documentation says the Cardputer Adv charges in this position. Then try another cable and another charger. |

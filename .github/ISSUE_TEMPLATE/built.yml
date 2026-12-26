@@ -50,7 +50,7 @@ body:
     id: guides
     attributes:
       label: Where did the guides make you guess?
-      description: Opening the Cardputer in particular, how many screws, which key, how the small screen comes off.
+      description: Opening the Cardputer in particular, which key fits its four screws, how the small screen comes off.
     validations:
       required: true
   - type: textarea

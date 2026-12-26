@@ -50,6 +50,8 @@ class WiringTest(unittest.TestCase):
     def test_the_published_diagram_is_up_to_date(self):
         with open(diagram.OUTPUT, encoding="utf-8") as f:
             self.assertEqual(f.read(), diagram.build(), "run: python3 tools/build_wiring_diagram.py")
+        with open(diagram.EXT_OUTPUT, encoding="utf-8") as f:
+            self.assertEqual(f.read(), diagram.build_ext(), "run: python3 tools/build_wiring_diagram.py")
 
     def test_the_diagram_is_valid_svg_with_a_description(self):
         root = ElementTree.fromstring(diagram.build())

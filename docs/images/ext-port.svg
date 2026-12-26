@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 275" font-family="Helvetica, Arial, sans-serif">
+<title>The 14 holes of the EXT port</title>
+<desc>Two rows of seven holes. Holes 2, 4, 6 to 14 are in one row, holes 1, 3, 5 to 13 face them. Hole 4 is the ground.</desc>
+<rect width="760" height="275" fill="#FFFFFF"/>
+<rect x="30" y="52" width="700" height="130" rx="10" fill="#3A3F45"/>
+<rect x="61" y="127" width="38" height="38" rx="5" fill="#FFFFFF"/>
+<text x="80" y="153" font-size="20" font-weight="700" text-anchor="middle" fill="#222222">1</text>
+<text x="80" y="206" font-size="16" text-anchor="middle" fill="#222222">G3</text>
+<rect x="61" y="69" width="38" height="38" rx="5" fill="#8B9198"/>
+<text x="80" y="95" font-size="20" font-weight="700" text-anchor="middle" fill="#222222">2</text>
+<text x="80" y="40" font-size="16" text-anchor="middle" fill="#222222">5V IN</text>
+<rect x="161" y="127" width="38" height="38" rx="5" fill="#FFFFFF"/>
+<text x="180" y="153" font-size="20" font-weight="700" text-anchor="middle" fill="#222222">3</text>
+<text x="180" y="206" font-size="16" text-anchor="middle" fill="#222222">G4</text>
+<rect x="161" y="69" width="38" height="38" rx="5" fill="#FFD23C"/>
+<text x="180" y="95" font-size="20" font-weight="700" text-anchor="middle" fill="#222222">4</text>
+<text x="180" y="40" font-size="16" text-anchor="middle" fill="#222222">GND</text>
+<rect x="261" y="127" width="38" height="38" rx="5" fill="#FFFFFF"/>
+<text x="280" y="153" font-size="20" font-weight="700" text-anchor="middle" fill="#222222">5</text>
+<text x="280" y="206" font-size="16" text-anchor="middle" fill="#222222">G6</text>
+<rect x="261" y="69" width="38" height="38" rx="5" fill="#FFFFFF"/>
+<text x="280" y="95" font-size="20" font-weight="700" text-anchor="middle" fill="#222222">6</text>
+<text x="280" y="40" font-size="16" text-anchor="middle" fill="#222222">5V OUT</text>
+<rect x="361" y="127" width="38" height="38" rx="5" fill="#FFFFFF"/>
+<text x="380" y="153" font-size="20" font-weight="700" text-anchor="middle" fill="#222222">7</text>
+<text x="380" y="206" font-size="16" text-anchor="middle" fill="#222222">G40</text>
+<rect x="361" y="69" width="38" height="38" rx="5" fill="#8B9198"/>
+<text x="380" y="95" font-size="20" font-weight="700" text-anchor="middle" fill="#222222">8</text>
+<text x="380" y="40" font-size="16" text-anchor="middle" fill="#222222">SDA</text>
+<rect x="461" y="127" width="38" height="38" rx="5" fill="#FFFFFF"/>
+<text x="480" y="153" font-size="20" font-weight="700" text-anchor="middle" fill="#222222">9</text>
+<text x="480" y="206" font-size="16" text-anchor="middle" fill="#222222">G14</text>
+<rect x="461" y="69" width="38" height="38" rx="5" fill="#8B9198"/>
+<text x="480" y="95" font-size="20" font-weight="700" text-anchor="middle" fill="#222222">10</text>
+<text x="480" y="40" font-size="16" text-anchor="middle" fill="#222222">SCL</text>
+<rect x="561" y="127" width="38" height="38" rx="5" fill="#8B9198"/>
+<text x="580" y="153" font-size="20" font-weight="700" text-anchor="middle" fill="#222222">11</text>
+<text x="580" y="206" font-size="16" text-anchor="middle" fill="#222222">G39</text>
+<rect x="561" y="69" width="38" height="38" rx="5" fill="#FFFFFF"/>
+<text x="580" y="95" font-size="20" font-weight="700" text-anchor="middle" fill="#222222">12</text>
+<text x="580" y="40" font-size="16" text-anchor="middle" fill="#222222">G13</text>
+<rect x="661" y="127" width="38" height="38" rx="5" fill="#FFFFFF"/>
+<text x="680" y="153" font-size="20" font-weight="700" text-anchor="middle" fill="#222222">13</text>
+<text x="680" y="206" font-size="16" text-anchor="middle" fill="#222222">G5</text>
+<rect x="661" y="69" width="38" height="38" rx="5" fill="#FFFFFF"/>
+<text x="680" y="95" font-size="20" font-weight="700" text-anchor="middle" fill="#222222">14</text>
+<text x="680" y="40" font-size="16" text-anchor="middle" fill="#222222">G15</text>
+<text x="30" y="236" font-size="16" fill="#222222">Yellow: the only hole that beeps with the black Grove wire. Gray: leave empty.</text>
+<text x="30" y="258" font-size="16" fill="#222222">Your port may be turned the other way: hole 4 tells you which end is which.</text>
+</svg>

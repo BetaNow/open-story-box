@@ -6,7 +6,7 @@ Do this **before you open the Cardputer** and before you put anything in the she
 
 ## Get ready
 
-1. Format the microSD card in FAT32 (“MS-DOS (FAT)” on a Mac) if it is not already. This erases the card.
+1. Put the microSD card in your computer’s card reader. Format it in FAT32 (“MS-DOS (FAT)” on a Mac) if it is not already. This erases the card.
 2. Push it into the Cardputer until it clicks.
 3. Install the wiring test: see [Install the software](04-install-the-software.md).
 

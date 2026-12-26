@@ -6,6 +6,11 @@ Do this with the Cardputer still closed. Its EXT port, Grove port and SD card sl
 
 ![Wiring diagram](images/wiring.svg)
 
+## Before you solder
+
+- Put the iron on its stand each time you let go of it. Open a window. Wash your hands afterward, above all with leaded solder.
+- Never solder on a lug that is already clipped into the printed body: the heat goes through the metal and melts the plastic.
+
 ## Four things never to do
 
 - Never connect anything to **hole 2** (5V IN). It is the power input of the Cardputer.
@@ -17,14 +22,16 @@ Do this with the Cardputer still closed. Its EXT port, Grove port and SD card sl
 
 The EXT port has two rows of seven holes. Before you plug the screen in, find hole 4, the ground. You need the multimeter on “continuity”, the setting that beeps.
 
-1. Plug the Grove cable into the Cardputer. Its **black** wire is the ground.
+![The 14 holes of the EXT port](images/ext-port.svg)
+
+1. Plug the Grove cable into the Cardputer. Its **black** wire is the ground. Put tape on the end of its **red** wire: it carries 5 V, and must touch nothing.
 2. Put a male jumper wire in an EXT hole: its pin is easier to touch than the bottom of the hole.
 3. Hold one probe on the black Grove wire, and touch the jumper wire with the other. Move from hole to hole.
 4. Only one hole beeps: it is hole 4.
 
 Hole 4 is the second of its row, counting from one end. That end is the one with holes 1 and 2. Holes 1, 3, 5, 7, 9, 11, 13 are in the other row, facing it.
 
-**Check it.** Switch the Cardputer on and set the multimeter to 20 V DC. Hole 6, the neighbor of hole 4 on the side away from hole 2, shows about 5 V. Switch the Cardputer off again.
+**Check it.** Switch the Cardputer on and set the multimeter to 20 V DC. Keep the black probe on the black Grove wire. With the red probe, hole 6 shows about 5 V: it is the neighbor of hole 4, on the side away from hole 2. If it does not, stop: do not connect the screen, and look for hole 4 again. Switch the Cardputer off.
 
 ## The screen
 
@@ -58,7 +65,9 @@ Each button has two lugs, and you can swap them. One goes to the signal, the oth
 
 Left and right are those of the child, looking at the front of the box. From behind, they are the other way round.
 
-For the left and right buttons, take a male-to-female jumper wire and cut off the female end.
+For the left and right buttons, take a male-to-female jumper wire and cut off the female end. Put a 2.8 mm terminal there instead, so that you can unplug the button and mount it in the box later.
+
+To crimp a terminal, fold the bare wire in two first, because these wires are thin. Crimp, then pull on it. If it moves, do it again.
 
 ## The volume knob
 
@@ -86,18 +95,17 @@ All the grounds are joined in a chain with short pieces of wire:
 
 left button → middle button → right button → lug 3 of the knob → **black Grove wire**
 
-Leave 3 to 5 cm of slack between the parts: they move apart when you put them in the shell. Then check with the multimeter: the black wire must beep with every ground lug.
+At each button, put the two pieces of wire in the same terminal. Leave 3 to 5 cm of slack between the parts: they move apart when you put them in the shell. Then check with the multimeter: the black wire must beep with every ground lug.
 
 ## Clean joints
 
 - Set the iron to about 330 to 350 °C for leaded solder.
 - Put a little solder on the lug and on the wire separately, then join them.
 - Slide heat-shrink tubing over every button lug.
-- With crimp terminals instead of solder: fold the bare wire in two before you crimp, because these wires are thin. Then pull on it. If it moves, do it again. For the ground chain, put two wires in the same terminal.
 - When everything works, and not before, put a dot of hot glue on the side of each plug so that it cannot come loose.
 
 ![Inside of the first box: the screen, the three buttons and the knob, connected to the bare Cardputer board](images/photos/inside-wired-side.jpg)
 
-*The first box, during assembly. The wire colors are ours: yours will be different.*
+*The first box, later, during assembly: the Cardputer is already out of its case, while yours is still closed. The red plugs are the 2.8 mm terminals. The first box has some on the knob too, but solder is fine there. The wire colors are ours: yours will be different.*
 
 Next: [Install the software](04-install-the-software.md)

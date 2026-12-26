@@ -9,7 +9,7 @@
 - The WiFi is off until a parent opens it.
 - Everything stays at home: the stories are on a memory card inside the box.
 
-> **Before you build one.** This is a hobby project, not a certified toy. It contains small parts and a lithium battery. An adult builds it, glues the small parts, and stays near the child who uses it. With headphones, use a children’s pair limited to 85 dB or less.
+> **Before you build one.** This is a hobby project, not a certified toy. It contains small parts and a lithium battery. An adult builds it, glues the small parts, and stays near the child who uses it. It is not for children under 3, nor for a child who still puts things in their mouth. Do not leave a young child alone with a headphone or charging cable. Choose children’s headphones, limited to 85 dB or less.
 
 ## Where the project stands
 

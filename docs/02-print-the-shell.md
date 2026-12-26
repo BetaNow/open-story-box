@@ -4,7 +4,11 @@
 
 *3D pictures. Only the Rugby model has been printed and mounted so far. The other three have the same box, the same holes and the same screws, but nobody has printed them yet: print the test pieces first, and [tell us](https://github.com/BetaNow/open-story-box/issues) how it went.*
 
-Allow two evenings: the test pieces first, then the box.
+## In this order
+
+1. **The test pieces.** Check `test_e1`, `test_e2`, `test_e5` and `test_e7` at once.
+2. **The handle, the knob and the plugs**, whenever you like.
+3. **The body and the bottom, last.** `test_e3` and `test_e9` need the bare Cardputer board, so wait until you have done [Open the Cardputer](06-open-the-cardputer.md) and checked them. They are the long prints: it would be a pity to do them twice.
 
 ## Choose your files
 
@@ -28,7 +32,7 @@ You only need these files. No 3D software is required.
 | Football | light green | white | white | white | black patches |
 | Space | dark blue | white | white | orange | yellow ring |
 
-**One color only?** Load `knob_main.stl` and `knob_accent.stl` together as one object, and print both in the same color. For the body, use Classic.
+**One color only?** Choose Classic. For its knob, load `knob_main.stl` and `knob_accent.stl` together as one object, and print both in the same color.
 
 ## Print settings
 
@@ -50,22 +54,18 @@ The switch slider is printed inside the bottom, and it cannot come out. The end 
 
 `test_e9` needs the same support: it is the same piece, smaller.
 
-## Print the test pieces first
-
-They take less than an evening and save a wasted box.
+## What to check on the test pieces
 
 | Piece | What to check | If it does not fit |
 |---|---|---|
 | `test_e1` | A button clips in. The potentiometer goes into its square sleeve from below without turning, and its nut screws down in the round recess on top. | `button_clearance`, `nut_clearance` |
 | `test_e2` | The screen sits on its four pegs and the whole picture shows in the window. | `peg_clearance`, `window_margin` |
 | `test_e3_body` + `test_e3_bottom` | With the board screwed on: a USB-C cable and a headphone plug go all the way in. | tell us, with a photo |
-| `test_e5` | An insert goes in straight with the iron, and a screw tightens in it. | tell us |
+| `test_e5` | An insert goes in straight with the iron at 220 °C, and a screw tightens in it. | tell us |
 | `test_e7` | A leg of the handle slides in with almost no play, and its screw holds it. | `handle_clearance` |
 | `test_e9` | Remove the support and push the slider both ways: a small crack, then it slides. | `slide_clearance` |
 
-The names in the last column are settings in [`shell/settings.scad`](../shell/settings.scad), each with an explanation. To change one, see “Your own files” below.
-
-`test_e3` and `test_e9` need the bare Cardputer board: check them after [Open the Cardputer](06-open-the-cardputer.md).
+The names in the last column are settings in [`shell/settings.scad`](../shell/settings.scad), each with an explanation. To change one, see “Your own files” below. From then on, print the files from `shell/my-box/`, not the ready-made ones: those do not follow your settings.
 
 ## Add a name
 

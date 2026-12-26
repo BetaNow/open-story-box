@@ -116,4 +116,6 @@
 <text x="48" y="820" font-size="15" text-anchor="start" font-weight="400" fill="#222222">The screen’s pins may be in another order</text>
 <text x="48" y="841" font-size="15" text-anchor="start" font-weight="400" fill="#222222">on your board: follow the printed names.</text>
 <text x="48" y="872" font-size="15" text-anchor="start" font-weight="400" fill="#222222">A black dot: the wires are joined.</text>
+<text x="48" y="903" font-size="15" text-anchor="start" font-weight="400" fill="#222222">On the real Grove plug, the wires are in</text>
+<text x="48" y="924" font-size="15" text-anchor="start" font-weight="400" fill="#222222">another order: red is 5V, black is GND.</text>
 </svg>

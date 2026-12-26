@@ -18,18 +18,20 @@ Set the iron to about 220 °C for PLA. Put an insert on the hole of a pillar and
 
 ### 2. Clip the buttons in
 
-Turn the body the right way up. Push each button in from the top until it clicks: ◀ on the left, ● in the middle, ▶ on the right, as the child sees them. Then connect their wires from inside.
+Turn the body the right way up. Push each button in from the top until it clicks: ◀ on the left, ● in the middle, ▶ on the right, as the child sees them. Then plug their wires in from inside. The two lugs of a button can be swapped.
+
+Did you solder the wires on the buttons? Take them off first, clip the buttons in, then solder again from inside. Hold the iron on the lug as briefly as you can, and away from the body.
 
 ![Buttons and knob seen from inside](images/photos/inside-buttons.jpg)
 
-*Seen from inside, before wiring. From behind, ◀ is on the right.*
+*Seen from inside, before wiring. From behind, ◀ is on the right. The resistor of the knob is still bare here: yours must be completely covered with heat-shrink tubing.*
 
 ### 3. Mount the knob’s potentiometer
 
-1. Cut its shaft 5 mm above the end of the thread.
+1. Put your safety glasses on. Saw its shaft 5 mm above the end of the thread. Hold the shaft, not the body, and keep the dust out of it.
 2. Cut off the small tab next to the thread, if there is one.
 3. Stand the body on its side. From inside, slide the potentiometer into its square sleeve. The end of the thread comes up into the round recess on the face.
-4. From outside, put a drop of threadlocker on the nut, and screw it down with a fingertip until it holds. Do not force: the square sleeve is what keeps the potentiometer from turning.
+4. From outside, put a small drop of threadlocker on the metal thread (it can crack plastic, so wipe off any that runs), and screw it down with a fingertip until it holds. Do not force: the square sleeve is what keeps the potentiometer from turning.
 
 ![The nut in its recess, before the shaft was cut](images/photos/volume-nut.jpg)
 
@@ -57,7 +59,7 @@ Remove the small support under the end of the slider’s arm. Push the button un
 
 ### 7. Prepare the battery’s place
 
-Stick the 2 mm double-sided foam in the tray. Leave the film on its top side for now: you will remove it at the very end, once everything works.
+The battery stays under the board, as it came: the two go in together, and the battery ends up in the tray. Stick the 2 mm double-sided foam in the tray. Leave the film on its top side for now: you will remove it at the very end, once everything works.
 
 ### 8. Slide the board in
 
@@ -66,10 +68,10 @@ The board does not drop in from above. It **slides**, because the arm of the sli
 1. Plug in the EXT wires and the Grove cable, all the way. Put the SD card in.
 2. Move any wire that passes in front of the board’s switch.
 3. Slide the board’s switch to OFF. Push the button under the box to OFF as well.
-4. Tilt the board: the EXT side down, the child’s side raised by 1 or 2 cm.
-5. Move it toward the handle, under the arm, until the small knob of the switch enters the cap.
-6. Lower the child’s side. The board goes down behind the lip and rests on its whole width.
-7. Drive in the two M2 × 10 mm screws, the left one first. Do not force.
+4. Turn the bottom so that the slider is far from you, on the right, as in the picture. The far edge is the handle’s side, the near edge is the child’s side. Tilt the board: its far edge, with the EXT port, down; its near edge raised by 1 or 2 cm.
+5. Move it away from you, under the arm, until the small knob of the switch enters the cap.
+6. Lower its near edge. The board goes down behind the lip and rests on its whole width.
+7. From above, drive the two M2 × 10 mm screws down through the brass studs, into the posts of the bottom. Start with the left one. They cut their own thread in the plastic: do not force.
 8. Push the button under the box from one end to the other: the Cardputer switches on toward ON, and off toward OFF.
 
 **Stuck?** Do not force. Unplug the EXT wires, slide the board in, then plug them back in: there are only 4 mm left to go.
@@ -95,7 +97,7 @@ Let it dry for 24 hours.
 ### 12. Feet and plugs
 
 - Stick a pad into each round recess under the box, with a small dot of super glue.
-- When you are sure that everything works, close each screw hole with a plug, and **glue it**. Without glue, a young child can pull it out and swallow it.
+- When you are sure that everything works, close each screw hole with a plug, and **glue it** with super glue. Without glue, a young child can pull it out and swallow it.
 
 To open the box again, lift the plugs out with the tip of a knife and print new ones.
 
