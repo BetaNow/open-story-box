@@ -1,0 +1,59 @@
+name: I built one
+description: Tell us about your box. This is the most useful thing you can send.
+title: "I built one: "
+labels: [built]
+body:
+  - type: markdown
+    attributes:
+      value: "Thank you! Before you add photos: hide any child’s name, faces, and your WiFi name."
+  - type: dropdown
+    id: model
+    attributes:
+      label: Which model?
+      options: [Classic, Rugby, Football, Space, My own]
+    validations:
+      required: true
+  - type: input
+    id: board
+    attributes:
+      label: Which board?
+      placeholder: Cardputer Adv (K132-ADV)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Which version of the software?
+      description: Parents’ page, gear, Info.
+      placeholder: 1.0.0-beta.1
+    validations:
+      required: true
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What works?
+      options:
+        - label: Every line of the wiring test is green
+        - label: The box plays a story and remembers the place
+        - label: The first WiFi connection, from a phone
+        - label: Adding a story from the parents’ page
+        - label: The voice that says the titles
+        - label: Charging with the switch on ON
+        - label: Turning the knob clockwise makes it louder
+        - label: The colors of the screen go with the shell
+  - type: textarea
+    id: print
+    attributes:
+      label: Printing
+      description: Printer, filament, clearances you changed, pieces that did not fit.
+  - type: textarea
+    id: guides
+    attributes:
+      label: Where did the guides make you guess?
+      description: Opening the Cardputer in particular, how many screws, which key, how the small screen comes off.
+    validations:
+      required: true
+  - type: textarea
+    id: photos
+    attributes:
+      label: Photos, and anything else

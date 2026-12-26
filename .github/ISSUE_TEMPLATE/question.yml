@@ -1,0 +1,10 @@
+name: A question or an idea
+description: Anything else.
+labels: [question]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question or your idea
+    validations:
+      required: true

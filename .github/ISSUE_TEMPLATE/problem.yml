@@ -1,0 +1,35 @@
+name: Something does not work
+description: The box, the page, the shell or a guide.
+labels: [problem]
+body:
+  - type: markdown
+    attributes:
+      value: "Have a look at [Troubleshooting](https://github.com/BetaNow/open-story-box/blob/main/docs/10-troubleshooting.md) first. If the battery is swollen or the box is hot, switch it off and unplug it before anything else."
+  - type: dropdown
+    id: part
+    attributes:
+      label: What is it about?
+      options: [Printing the shell, Wiring, Installing the software, Assembly, The box itself, WiFi, The parents’ page, The voice, A guide]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens?
+      description: What you did, what you expected, what you saw.
+    validations:
+      required: true
+  - type: textarea
+    id: test
+    attributes:
+      label: What does the wiring test show?
+      description: Which lines are green, gray or red. A photo is fine.
+  - type: input
+    id: version
+    attributes:
+      label: Version of the software, and model of the box
+  - type: textarea
+    id: log
+    attributes:
+      label: Photos, or the log of the box
+      description: Hide any child’s name, and the name and password of your WiFi.
